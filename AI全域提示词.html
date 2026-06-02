@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>全维提示词工坊 · Liang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --secondary-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            --accent-color: #a78bfa;
+            --accent-glow: rgba(167, 139, 250, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.08);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(167, 139, 250, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 30px rgba(167, 139, 250, 0.2);
+            --bg-body: #1a1a2e;
+        }
+
+        .light-theme {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --secondary-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            --accent-color: #6d28d9;
+            --accent-glow: rgba(109, 40, 217, 0.4);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-card-hover: rgba(255, 255, 255, 0.95);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-glow: rgba(109, 40, 217, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.15);
+            --shadow-glow: 0 0 30px rgba(109, 40, 217, 0.15);
+            --bg-body: #f1f5f9;
+        }
+
+        body {
+            background: var(--bg-body);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(240, 147, 251, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(118, 75, 162, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+            transition: opacity 0.3s ease;
+        }
+
+        .light-theme::before {
+            opacity: 0.5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(3%, -3%) rotate(1deg); }
+            66% { transform: translate(-3%, 3%) rotate(-1deg); }
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 2rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .app-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .app-header h1 i {
+            color: var(--accent-color);
+            filter: drop-shadow(0 0 10px var(--accent-glow));
+        }
+
+        .app-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Primary Tabs */
+        .primary-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .primary-tab {
+            position: relative;
+            padding: 0.85rem 2.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .primary-tab::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .primary-tab i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .primary-tab span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .primary-tab:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        .primary-tab.active {
+            color: white;
+            border-color: transparent;
+            box-shadow: var(--shadow-md);
+        }
+
+        .primary-tab.active::before {
+            opacity: 1;
+        }
+
+        /* Dynamic View */
+        .main-layout {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .dynamic-view {
+            flex: 1;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            min-height: 500px;
+        }
+
+        .output-panel {
+            width: 380px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            padding: 1.5rem;
+            position: sticky;
+            top: 2rem;
+        }
+
+        /* Navigation Bars */
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            border-radius: 40px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: var(--border-glow);
+            color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.15);
+        }
+
+        /* Gender Selector */
+        .gender-selector {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .gender-btn {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .gender-btn:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        .gender-btn.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Tag Pill - Modern Style */
+        .tag-pill {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .tag-pill::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tag-pill:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-glow);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .tag-pill:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tag-pill.selected {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .tag-pill.selected::before {
+            transform: scaleX(1);
+        }
+
+        .tag-pill.selected .tag-pill-check {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .tag-pill.selected .tag-pill-check::after {
+            opacity: 1;
+        }
+
+        .tag-pill-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            position: relative;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .tag-pill-check::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            width: 6px;
+            height: 10px;
+            border: 2px solid white;
+            border-top: none;
+            border-left: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .tag-pill label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .tag-pill-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(167, 139, 250, 0.1);
+            border-radius: 8px;
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .tag-pill-text {
+            flex: 1;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+
+        /* Color Selector */
+        .color-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .color-dropdown {
+            flex: 1;
+            padding: 0.35rem 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .color-dropdown:hover {
+            border-color: var(--border-glow);
+        }
+
+        .color-dropdown:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.2);
+        }
+
+        .color-swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.2);
+        }
+
+        /* Unusual Tag */
+        .unusual-tag {
+            border-left: 3px solid #f59e0b;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.1), transparent);
+        }
+
+        /* Output Panel */
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .output-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .output-title i {
+            color: var(--accent-color);
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            position: relative;
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-copy {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-copy:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-clear {
+            background: rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        .btn-clear:hover {
+            background: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+        }
+
+        .btn-setu {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-setu:hover {
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-ai:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-ai:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-ai.loading {
+            pointer-events: none;
+        }
+
+        .btn-ai.loading .btn-text {
+            display: none;
+        }
+
+        .btn-ai .btn-loading {
+            display: none;
+        }
+
+        .btn-ai.loading .btn-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Output Textarea */
+        #promptOutput {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem 1.25rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        #promptOutput:hover {
+            border-color: var(--border-glow);
+        }
+
+        #promptOutput:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+        }
+
+        .char-counter {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.danger {
+            color: #ef4444;
+        }
+
+        .output-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+            gap: 1rem;
+        }
+
+        .drawing-controls {
+            display: none;
+        }
+
+        .left-tools {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .right-tools {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.75rem;
+        }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.35rem 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .mini-btn:hover {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .drawing-controls {
+            display: none;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .setting-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .size-group, .ratio-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .setting-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .size-buttons, .ratio-buttons {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .size-btn, .ratio-btn {
+            padding: 0.25rem 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .size-btn:hover, .ratio-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+        }
+
+        .size-btn.active, .ratio-btn.active {
+            background: rgba(167, 139, 250, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-draw {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+        }
+
+        .btn-draw:hover {
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+        }
+
+        .btn-draw:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-draw.loading {
+            pointer-events: none;
+        }
+
+        .btn-draw.loading .btn-text {
+            display: none;
+        }
+
+        .btn-draw .btn-loading {
+            display: none;
+        }
+
+        .btn-draw.loading .btn-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .image-preview-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .image-preview-content {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-preview-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .image-preview-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .history-item {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .history-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .history-item-info {
+            padding: 0.75rem;
+        }
+
+        .history-item-prompt {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-item-date {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .history-item-delete {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .history-item:hover .history-item-delete {
+            opacity: 1;
+        }
+
+        .history-item-delete:hover {
+            background: rgba(239, 68, 68, 0.8);
+        }
+
+        .history-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .history-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .app-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .primary-tab {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.875rem;
+            }
+
+            .nav-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 100;
+        }
+
+        .theme-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div class="theme-toggle">
+        <button class="theme-btn" id="themeBtn" title="切换主题">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+    <div class="app-container">
+        <div class="app-header">
+            <h1><i class="fas fa-sparkles"></i> 全维提示词工坊 · Liang</h1>
+            <p>男装女装独立库 · 精准角色造型 · 沉浸式体验</p>
+        </div>
+
+        <div class="primary-tabs" id="primaryTabs">
+            <button class="primary-tab active" data-primary="vision">
+                <i class="fas fa-camera"></i>
+                <span>影像</span>
+            </button>
+            <button class="primary-tab" data-primary="character">
+                <i class="fas fa-user"></i>
+                <span>角色</span>
+            </button>
+            <button class="primary-tab" data-primary="scene">
+                <i class="fas fa-globe-asia"></i>
+                <span>场景</span>
+            </button>
+            <button class="primary-tab" data-primary="action">
+                <i class="fas fa-running"></i>
+                <span>动作</span>
+            </button>
+            <button class="primary-tab" data-primary="history" style="display: none;">
+                <i class="fas fa-history"></i>
+                <span>历史</span>
+            </button>
+        </div>
+
+        <div class="main-layout">
+            <div class="dynamic-view" id="dynamicContent"></div>
+            <div class="output-panel">
+                <div class="output-header">
+                    <div class="output-title">
+                        <i class="fas fa-scroll"></i>
+                        <span>提示词输出</span>
+                    </div>
+                    <div class="output-actions">
+                        <button class="action-btn btn-ai" id="aiOptimizeBtn">
+                            <i class="fas fa-robot"></i>
+                            <span class="btn-text"><span>AI优化</span></span>
+                            <span class="btn-loading"><span class="spinner"></span><span>优化中...</span></span>
+                        </button>
+                        <button class="action-btn btn-copy" id="copyOutputBtn">
+                            <i class="fas fa-copy"></i>
+                            <span>复制</span>
+                        </button>
+                        <button class="action-btn btn-clear" id="globalClearBtn">
+                            <i class="fas fa-trash"></i>
+                            <span>清空</span>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="promptOutput" placeholder="勾选标签 → 自动按优先级组合... / 也可直接输入或编辑提示词"></textarea>
+                <div class="char-counter">
+                    <span id="charCount">0</span> / 2000 字符
+                </div>
+                <div class="output-footer">
+                    <div class="left-tools">
+                        <button class="mini-btn" id="translateBtn" title="翻译成英文">
+                            <i class="fas fa-language"></i>
+                            <span>翻译</span>
+                        </button>
+                    </div>
+                    <div class="right-tools">
+                        <div class="drawing-controls">
+                            <div class="setting-row">
+                                <div class="size-group">
+                                    <span class="setting-label">尺寸</span>
+                                    <div class="size-buttons">
+                                        <button class="size-btn active" data-size="1k">1K</button>
+                                        <button class="size-btn" data-size="2k">2K</button>
+                                        <button class="size-btn" data-size="4k">4K</button>
+                                    </div>
+                                </div>
+                                <div class="ratio-group">
+                                    <span class="setting-label">比例</span>
+                                    <div class="ratio-buttons">
+                                        <button class="ratio-btn active" data-ratio="1:1">1:1</button>
+                                        <button class="ratio-btn" data-ratio="3:4">3:4</button>
+                                        <button class="ratio-btn" data-ratio="4:3">4:3</button>
+                                        <button class="ratio-btn" data-ratio="9:16">9:16</button>
+                                        <button class="ratio-btn" data-ratio="16:9">16:9</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="action-btn btn-draw" id="drawBtn">
+                                <i class="fas fa-palette"></i>
+                                <span class="btn-text"><span>AI绘图</span></span>
+                                <span class="btn-loading"><span class="spinner"></span><span>绘图中...</span></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PRIORITY = { STYLE:0, LENS:1, SHOT:2, FILTER:3, CAM_MOVE:4, GENDER_BASE:5, CLOTHING:6, FLAW:7 };
+        let allItems = [];
+        function addItem(id, label, category, gender, group, subgroup, subsub, priority, icon, colorable=false, unusual=false) {
+            allItems.push({ id, label, category, gender, group, subgroup, subsub, priority, icon, colorable, unusual });
+        }
+        const COLOR_OPTIONS = [
+            { name: "无", value: "", swatch: "#888" },{ name:"红色",value:"红色",swatch:"#ef4444"},{ name:"橙色",value:"橙色",swatch:"#f97316"},
+            { name:"黄色",value:"黄色",swatch:"#eab308"},{ name:"绿色",value:"绿色",swatch:"#22c55e"},{ name:"蓝色",value:"蓝色",swatch:"#3b82f6"},
+            { name:"紫色",value:"紫色",swatch:"#a855f7"},{ name:"粉色",value:"粉色",swatch:"#ec4899"},{ name:"白色",value:"白色",swatch:"#ffffff"},
+            { name:"黑色",value:"黑色",swatch:"#1f2937"},{ name:"灰色",value:"灰色",swatch:"#6b7280"},{ name:"金色",value:"金色",swatch:"#d97706"},
+            { name:"银色",value:"银色",swatch:"#9ca3af"},{ name:"古铜",value:"古铜",swatch:"#b45309"},{ name:"薄荷绿",value:"薄荷绿",swatch:"#10b981"}
+        ];
+        
+        const visionData = {
+            "风格": ["写实摄影","奇幻史诗","赛博朋克","水墨丹青","厚涂油画","吉卜力动画","3D皮克斯","蒸汽波",
+                    "暗黑哥特","洛可可复古","浮世绘风","像素风","克苏鲁恐怖","废土末日","超现实主义","赛博和风",
+                    "水彩速写","霓虹灯管艺术","低多边形","黏土定格","印象派笔触","波普艺术","孟菲斯风格","酸性设计","哥特复兴"],
+            "镜头": ["标准镜头","广角镜头","超广角","长焦镜头","微距镜头","鱼眼镜头","移轴镜头","折返镜头",
+                    "变形宽荧幕镜头","柔焦镜头","针孔镜头","热成像镜头","红外镜头","裂像镜头"],
+            "景别": ["大远景","远景","全景","中全景","中景","中近景","近景","特写","大特写","极特写(瞳孔)",
+                    "仰角特写","俯拍远景","荷兰角","过肩镜头","主观视角"],
+            "滤镜": ["柯达胶片","富士胶片","宝丽来复古","黑白高反差","LUT_青橙","柔光梦幻","褪色旧化","暗角LOMO",
+                    "漂白效果","赛博霓虹","复古褐色","湿版摄影","红外摄影","日系小清新","恐怖噪点","油画质感"],
+            "运镜": ["推轨镜头","拉远镜头","横摇镜头","纵摇镜头","跟拍镜头","手持晃动","斯坦尼康平滑","无人机俯冲",
+                    "希区柯克变焦","旋转环绕","第一人称跑动","慢速推移","急推急拉"]
+        };
+        for(let [cat, arr] of Object.entries(visionData)) {
+            let priority = cat==="风格"?PRIORITY.STYLE: cat==="镜头"?PRIORITY.LENS: cat==="景别"?PRIORITY.SHOT: cat==="滤镜"?PRIORITY.FILTER: PRIORITY.CAM_MOVE;
+            let icon = cat==="风格"?"fa-palette": cat==="镜头"?"fa-camera": cat==="景别"?"fa-arrows-up-down-left-right": cat==="滤镜"?"fa-filter":"fa-video";
+            arr.forEach((label, idx) => addItem(`vis_${cat}_${idx}`, label, cat, null, "vision", cat, null, priority, icon, false, label.includes("克苏鲁")));
+        }
+        
+        const commonPrompts = {
+            "规避特征": ["非网红脸","非明星脸","避免撞脸","非大众脸","独特面容","原创角色","非AI生成脸","自然面部特征"],
+            "皮肤质感": ["细腻皮肤","光滑肌肤","真实皮肤纹理","皮肤通透感","哑光皮肤","光泽皮肤","无油光","毛孔细腻","皮肤紧致","胶原蛋白充盈","婴儿肌","丝滑肌肤"],
+            "面部优化": ["端正五官","协调比例","自然表情","柔和面部轮廓","精致五官","立体五官","均衡面部特征","和谐面部比例"],
+            "画质提升": ["高清画质","8K超高清","极致细节","超写实","逼真质感","高清纹理","细腻细节","真实光影","专业打光","电影级画质"],
+            "风格控制": ["原创设计","独特风格","非模板化","个性化","艺术原创","非标准化","非程序化生成","手工雕刻风格"]
+        };
+        for(let [sub, arr] of Object.entries(commonPrompts)) {
+            arr.forEach((label, idx) => addItem(`common_${sub}_${idx}`, label, sub, "common", "basic", sub, null, PRIORITY.GENDER_BASE, "fa-sliders-h", false, false));
+        }
+        
+        const maleBasic = {
+            "发型": ["平头(板寸)", "渐变短发", "油头背梳", "莫西干", "鲻鱼头", "中分卷发", "武士发髻", "脏辫", "长发披肩", "地中海秃头", "爆炸头", "络腮胡长发", "侧削油头", "大背头", "卷毛蓬松", "双丸子头", "武士月代头", "雷鬼脏辫", "莫霍克", "韩式纹理烫", "日系层次剪", "美式渐层", "短刺猬头", "雕刻渐变", "闪电雕刻", "国旗雕刻", "几何图案剃", "美式平头", "韩系逗号头", "括号刘海", "眉上刘海", "复古大背头", "斜背头", "短碎发", "毛寸头", "圆寸", "板寸加强版", "雕刻线条", "莫西干变体", "毛线球发型", "艾利欧斯特", "迪厅风格", "80年代摇滚卷", "迪克小子", "猫王飞机头", "朋克莫霍克", "愤怒小鸟", "呆萌锅盖头", "忧郁中分", "贵族少爷", "书生卷发", "江湖侠客", "剑客短发", "运动员平头", "健身肌肉男", "程序员秃头", "艺术家长发", "画家卷发", "诗人波浪发", "DJ狂野发", "rapper脏辫", "街舞爆炸头", "模特层次感", "绅士油头", "企业家背头", "律师短发", "警官平头", "军人板寸"],
+            "脸型": ["方形国字脸", "长脸马脸", "心形脸", "圆脸", "钻石棱角脸", "宽下颌", "瘦削骨感脸", "椭圆形脸", "倒三角脸", "梨形脸", "六边形脸", "菱形脸", "国字脸", "包子脸", "锥子脸", "鞋拔子脸", "轮胎脸", "眼镜蛇脸", "狮子脸", "豹子脸", "狼人脸", "外星人脸", "机器人脸", "吸血鬼脸", "精灵脸", "矮人脸", "巨人脸"],
+            "五官": ["深邃桃花眼", "单眼皮细长眼", "欧式大双", "凌厉丹凤眼", "下垂狗狗眼", "三白眼", "异色瞳(阴阳眼)", "龙瞳(竖瞳)", "鹰钩鼻", "希腊直鼻", "蒜头鼻", "翘鼻", "宽鼻翼", "穿孔鼻环", "薄唇", "厚唇", "微笑唇", "唇裂疤", "吸血鬼尖牙", "普通耳", "精灵尖耳", "招风耳", "耳垂缺失", "机械义耳", "泪痣", "眉钉", "刀疤眉", "断眉", "剑眉", "八字眉", "一字眉", "浓眉", "细眉", "柳叶眼", "狐狸眼", "铜铃眼", "熊猫眼", "黑眼圈", "眼袋", "卧蚕", "薄唇印", "唇环", "舌钉", "酒窝", "梨涡", "下巴沟", "高颧骨", "深眼窝", "浅眼窝", "欧式眼窝", "亚裔眼窝", "猫胡须", "络腮胡", "山羊胡", "八字胡", "一 字胡", "断须", "胡茬"],
+            "体型": ["精壮肌肉型", "健美倒三角", "瘦竹竿型", "微胖啤酒肚", "壮硕熊型", "纤细文艺型", "矮小敦实", "高挑修长", "魁梧巨汉", "沙漏型(男)", "梨型(男)", "竹节虫型", "标准身材", "运动健将", "军人身材", "模特身材", "大叔体型", "少年体型", "婴儿肥", "腹肌六块", "腹肌八块", "人鱼线", "臀肌发达", "胸肌健硕", "臂肌粗壮", "腿肌发达", "肩肌宽阔", "背肌V形", "腹肌撕裂", "麒麟臂", "大长腿", "小短腿", "倒三角", "水桶腰", "虎背熊腰", "排骨胸", "胸毛旺盛", "体毛浓重", "光洁无毛"],
+            "肤色": ["冷白皮", "暖黄皮", "古铜小麦", "黝黑炭色", "苍白病态", "碧蓝肤色(奇幻)", "深红魔纹皮肤", "银灰金属色", "翡翠绿皮肤", "自然肤色", "健康小麦", "巧克力肤", "咖啡肤色", "琥珀色", "古铜色", "小麦色", "红润肤色", "蜡黄肤色", "青白肤色", "紫罗兰肤", "彩虹肤色", "金属光泽", "珠光皮肤", "哑光皮肤", "油亮皮肤"],
+            "风格外貌": ["精灵族(尖耳优雅)", "兽人(獠牙粗犷)", "恶魔角+红瞳", "天使光环+羽翼", "半机械生化人", "吸血鬼贵族", "狼人毛茸茸", "深海人鱼鳞片", "矮人壮硕", "巨人后裔", "亡灵骷髅", "树人格鲁特", "恶魔翅膀", "天使翅膀", "龙族血脉", "凤凰涅槃", "妖精耳朵", "赛博义眼", "霓虹纹身", "机械手臂", "第三只眼", "幽灵虚化", "水晶骨骼", "火焰纹身", "冰雪皮肤", "雷电纹路", "藤蔓缠绕", "岩石皮肤", "雾气环绕"],
+            "瑕疵": ["左眉尾疤痕", "右脸颊刀疤", "鼻翼黑痣", "额头烧伤纹", "络腮胡雀斑", "嘴唇唇裂疤", "耳垂缺失", "机械义眼(赛博)", "脸部刺青图腾", "眼球血丝", "痘印坑", "老年斑", "面瘫法令纹", "黑眼圈深重", "刀疤脸", "烧伤脸", "烫伤疤", "擦伤", "抓痕", "缝合疤", "纹身覆盖", "胎记", "色斑", "白癜风", "雀斑满脸", "皱纹", "鱼尾纹", "抬头纹", "法令纹", "木偶纹", "印第安纹", "泪沟", "眼尾纹", "嘴角纹", "颈纹", "手背老年斑"]
+        };
+        for(let [sub, arr] of Object.entries(maleBasic)) {
+            let isFlaw = (sub === "瑕疵");
+            let priority = isFlaw ? PRIORITY.FLAW : PRIORITY.GENDER_BASE;
+            let icon = sub==="发型"?"fa-user": sub==="脸型"?"fa-face-smile": sub==="五官"?"fa-eye": sub==="体型"?"fa-person-walking": sub==="肤色"?"fa-palette": sub==="风格外貌"?"fa-mask":"fa-band-aid";
+            arr.forEach((label, idx) => addItem(`male_${sub}_${idx}`, label, sub, "male", "basic", sub, null, priority, icon, false, label.includes("异色")||label.includes("地中")||label.includes("疤痕")||label.includes("刺青")||label.includes("义眼")?true:false));
+        }
+        
+        const femaleBasic = {
+            "发型": ["黑长直", "波浪卷发", "双马尾", "高丸子头", "半扎公主头", "波波头(内扣)", "羊毛卷", "拳击辫", "复古手推波", "空气刘海", "齐耳短发", "鲶鱼头", "彩虹渐变发", "脏辫双马尾", "姬发式", "蛋卷头", "锁骨发", "法式刘海", "泡泡辫", "盘发", "韩系纹理烫", "日系空气烫", "欧美大波浪", "泰迪卷发", "泡面卷", "螺旋卷", "梨花头", "一刀切短发", "学生短发", "精灵短发", "pixie cut", "法式慵懒卷", "韩系大波浪", "美式复古卷", "韩式小波浪", "日系中卷", "韩系长卷", "空气感卷发", "透薄刘海", "漫画刘海", "狗啃刘海", "八字刘海", "中分长刘海", "偏分长刘海", "龙须刘海", "碎刘海", "层叠刘海", "韩系玻尿酸刘海", "晚晚风刘海", "网红刘海", "韩式切片刘海", "日系毛边刘海", "韩系人字刘海", "法式短刘海", "美式叛逆刘海", "英伦斜刘海", "复古波浪卷", "好莱坞波浪卷", "40年代卷发", "50年代复古卷", "60年代小卷", "70年代迪斯科卷", "80年代蓬松卷", "90年代离子烫", "千禧年直发", "Y2K辣妹卷", "韩系氧感发", "日系透明感", "欧美烟熏色", "混血感挑染", "巴黎画染", "光线染", "区块染", "渐变染", "裙摆染", "内层染", "耳圈染", "挂耳染", "浏海染", "发尾染", "发根染", "创意染", "彩虹染", "极光染", "星空染", "人鱼蓝", "薄荷绿", "樱花粉", "奶奶灰", "黑茶色", "蜂蜜茶", "焦糖色", "摩卡色", "亚麻色", "榛果色", "冷棕色", "暖棕色", "金棕色", "蜜金色", "铂金色", "银灰色", "复古红", "浆果红", "树莓红", "玫瑰粉", "珊瑚橘", "蜜桃粉", "薰衣草紫", "蓝灰色", "雾霾紫", "高丸子头", "低丸子头", "半丸子头", "双丸子头", "哪吒头", "花苞头", "玫瑰花头", "花环头", "侧边花苞头", "高马尾", "中马尾", "低马尾", "侧边马尾", "刀片马尾", "拳击马尾", "半扎马尾", "丝带马尾", "脏辫马尾", "鱼骨马尾", "麻花马尾", "蝎子辫马尾", "公主头半扎", "半头卷发", "半头波浪", "半公主头", "半精灵头", "半蜈蚣头", "新娘盘发", "古典发髻", "时尚盘发", "优雅髻", "松散盘发", "紧致盘发", "花式盘发", "花环髻", "牡丹髻", "如意髻", "凤冠髻", "双环髻", "单环髻", "飞天髻", "垂云髻", "灵蛇髻", "飞仙髻", "惊鸿髻", "慵懒低扎", "气质低扎", "优雅低扎", "温柔低扎", "气质中分", "优雅偏分", "知性中分", "文艺偏分", "韩系中分", "日系偏分", "欧美中分", "复古中分", "现代中分", "小说女主发型", "漫画女主发型", "电视剧女主发型", "电影女主发型", "综艺女主发型", "抖音女主发型", "小红书女主发型", "快手女主发型", "微博女主发型", "INS女主发型", "杂志模特发型", "走秀模特发型", "平面模特发型", "showgirl发型", "showboy发型", "cosplay发型", "汉服发型", "Lolita发型", "JK制服发型", "韩服发型", "和服发型", "越服发型", "泰服发型", "印度服发型", "阿拉伯服发型", "非洲部落发型", "印第安部落发型", "凯尔特部落发型", "维京部落发型", "哥特发型", "朋克发型", "摇滚发型", "金属发型", "嘻哈发型", "街舞发型", "爵士发型", "拉丁发型", "芭蕾发型", "现代舞发型", "民族舞发型", "古典舞发型", "祭祀发型", "圣女发型", "骑士发型", "法师发型", "战士发型", "刺客发型", "猎人发型", "牧师发型", "盗贼发型", "法师学徒发型", "精灵发型", "矮人发型", "兽人发型", "龙裔发型", "天使发型", "恶魔发型", "幽灵发型", "丧尸发型", "机械发型", "AI发型", "仿生人发型", "克隆人发型", "变异人发型", "外星人发型", "吸血鬼发型", "狼人发型", "僵尸发型", "木乃伊发型", "骷髅发型", "石像鬼发型"],
+            "脸型": ["鹅蛋脸", "圆润苹果肌", "心形脸", "菱形脸", "方颌超模脸", "幼态圆脸", "长窄脸", "娃娃脸", "厌世脸", "日月脸", "钻石脸", "瓜子脸", "锥子脸", "网红脸", "高级脸", "超模脸", "电影脸", "初恋脸", "女主脸", "校花脸", "女神脸", "女王脸", "萝莉脸", "御姐脸", "熟女脸", "辣妈脸", "奶凶脸", "甜酷脸", "盐系脸", "甜系脸", "慵懒颜", "清冷颜", "温暖颜", "治愈颜", "元气颜", "活力颜", "透明感颜", "无攻击性颜", "高冷颜", "软萌颜", "可爱颜", "清纯颜", "妩媚颜", "性感颜", "混血颜", "亚裔颜", "韩系颜", "日系颜", "欧美颜", "维密颜", "超模颜", "骨感脸", "元气脸", "少女脸", "少妇脸", "轻熟脸", "熟女脸", "中年少女脸", "冻龄脸", "童颜脸", "御姐脸", "女王脸", "贵妇脸", "名媛脸", "网红脸", "乖乖脸", "甜妹脸", "盐妹脸", "酷妹脸", "拽姐脸", "辣妹脸", "辣妈脸", "少奶奶脸", "白富美脸", "接地气脸", "邻家女孩脸", "大家闺秀脸", "小家碧玉脸", "古典美人脸", "民国美人脸", "港风美人脸", "韩风美人脸", "日风美人脸", "欧美风美人脸", "高级电影脸", "高级杂志脸", "高级秀场脸", "厌世高级脸", "冷淡高级脸", "疏离高级脸", "慵懒高级脸"],
+            "五官": ["杏眼", "狐狸眼", "下垂狗狗眼", "大直径美瞳", "桃花卧蚕", "小鹿眼", "蛇瞳竖瞳", "异色瞳", "泪痣眼", "柳叶眉", "一字眉", "欧式眉", "野生眉", "雾眉", "丝雾眉", "海藻眉", "羽毛眉", "轻欧美眉", "韩式平眉", "日系弯眉", "复古细眉", "小巧翘鼻", "希腊鼻", "直鼻", "微翘鼻", "精致鼻", "网红鼻", "水滴鼻", "小翘鼻", "艺术鼻", "丰满唇珠", "樱桃小嘴", "微笑唇", "咬唇妆", "M唇", "花瓣唇", "欧美唇", "精灵尖耳", "普通耳", "耳骨链", "精灵耳(整形)", "猫眼妆", "狗眼妆", "泪眼妆", "桃花眼妆", "丹凤眼妆", "下垂眼妆", "无辜眼妆", "魅惑眼妆", "冷艳眼妆", "混血眼妆", "欧式双眼皮", "韩式双眼皮", "日系双眼皮", "埋线双眼皮", "全切双眼皮", "三点式双眼皮", "欧式大双", "韩式小双", "内双", "单眼皮", "多层眼皮", "烟熏眼", "小烟熏", "复古眼", "亮片眼", "玻璃唇", "嘟嘟唇", "哑光唇", "镜面唇", "缎面唇", "奶油唇", "微笑唇", "花瓣唇", "吸血鬼尖牙", "精灵尖牙", "小虎牙", "梨涡", "酒窝", "下巴沟", "高颧骨", "深眼窝", "浅眼窝", "欧式眼窝", "亚裔眼窝", "韩系半永久", "日系半永久", "欧美半永久", "野生眉", "丝雾眉", "海藻眉", "纤维眉", "粉末眉", "3D眉", "6D眉", "9D眉", "欧洲唇", "嘟嘟唇", "花瓣唇", "M唇", "微笑唇", "唇珠唇", "唇裂唇", "玻璃唇", "果冻唇", "玻璃唇", "水晶唇", "钻石唇", "极光唇", "星辰唇", "银河唇", "人鱼唇", "花瓣眼", "桃花眼", "狐狸眼", "猫眼", "杏眼", "铜铃眼", "瑞凤眼", "丹凤眼", "垂凤眼", "睡凤眼", "瑞鹤眼", "鹿眼", "狼眼", "豹眼", "鹰眼", "鳞眼", "竖瞳", "横瞳", "异瞳", "重瞳", "精灵瞳", "机械瞳", "光眼", "暗眼"],
+            "体型": ["沙漏身材", "梨形身材", "纤薄纸片人", "健美肌肉线条", "丰满微胖", "高挑纤细", "娇小萝莉体", "芭比身形", "苹果型身材", "矩形身材", "性感丰腴", "魔鬼身材", "S型身材", "X型身材", "H型身材", "O型身材", "A型身材", "V型身材", "模特身材", "女神身材", "辣妈身材", "少女身材", "御姐身材", "萝莉身材", "骨感美", "微胖美", "丰满美", "婴儿肥", "少女肥", "富态美", "珠圆玉润", "纤细苗条", "修长美腿", "蜜桃臀", "马甲线", "A4腰", "iPhone腰", "筷子腿", "漫画腿", "大长腿", "小粗腿", "天鹅颈", "蝴蝶背", "锁骨", "直角肩", "一字肩", "蜜桃胸", "水滴胸", "半球胸", "圆盘胸", "丰满胸", "纤细腰", "小蛮腰", "蜂腰", "腰窝", "背沟", "美背", "纤背", "少女体型", "熟女体型", "青年体型", "中年体型", "模特体型", "运动员体型", "舞蹈演员体型", "瑜伽体型", "健身体型", "健美体型", "丰满体型", "骨感体型", "标准体型", "匀称体型", "S型曲线", "X型曲线", "H型曲线", "O型曲线", "A型曲线", "倒三角", "正三角", "黄金比例", "九头身", "八头身", "七头身", "六头身", "修长型", "矮胖型", "高瘦型", "矮瘦型", "丰满型", "骨感型", "肌肉型", "苗条型"],
+            "肤色": ["瓷白透亮", "自然裸肌", "蜜桃色", "小麦色", "古铜巧克力", "冷粉调", "淡紫色(奇幻)", "银灰金属光泽", "碧蓝人鱼色", "樱花粉", "冷白皮", "暖黄皮", "自然色", "健康小麦色", "古铜色", "粉白皮", "粉一白", "粉二白", "黄一白", "黄二白", "黄三白", "橄榄皮", "象牙白", "奶白", "雪白", "银白", "珠光白", "雾面白", "奶油白", "米粉白", "粉调白", "黄调白", "米白", "本白", "珍珠白", "玉石白", "月光白", "樱花粉白", "玫瑰白", "珊瑚白", "蜜桃白", "杏色白", "香槟白", "燕麦白", "裸肤色", "自然裸", "蜜糖肤色", "焦糖肤色", "榛果肤色", "摩卡肤色", "拿铁肤色", "抹茶肤色", "海盐肤色", "珍珠肤色", "玉石肤色", "陶瓷肤色", "冰肌肤色", "雪肌肤色", "透亮肌", "光泽肌", "哑光肌", "雾面肌", "奶油肌", "水光肌", "陶瓷肌", "韩剧女主肌", "清透裸肌", "精致妆感肌", "伪素颜肌", "奶油肌", "水光肌", "哑光肌", "缎光肌", "珠光肌", "金属肌", "透明感肌", "瓷娃娃肌", "玻璃娃娃肌"],
+            "风格外貌": ["精灵(月白长耳)", "暗夜精灵(紫罗兰肤色)", "天使(羽翼光环)", "魅魔(角尾)", "兽娘(猫耳尾巴)", "美人鱼(鳞片)", "机械义体人", "幽灵新娘", "女武神", "妖狐(九尾)", "吸血鬼女爵", "哥特少女", "洛丽塔", "甜酷少女", "Y2K辣妹", "千禧风", "原宿风", "视觉系", "朋克风", "摇滚风", "爵士风", "波西米亚", "波普艺术风", "嬉皮士风", "雅痞风", "学院风", "英伦风", "法式风", "意式风", "希腊古典风", "埃及艳后风", "印度风", "和服风", "韩服风", "越服风", "泰服风", "汉服风", "唐装风", "旗袍风", "民国风", "五四风", "复古风", "现代风", "未来风", "赛博风", "蒸汽朋克", "废土风", "星际风", "魔法少女风", "圣女风", "骑士风", "宫廷风", "公主风", "女王风", "天后风", "女神风", "仙女风", "妖精风", "精灵风", "暗夜精灵", "光明精灵", "森林精灵", "月光精灵", "冰雪女王", "火焰女王", "海洋女神", "大地女神", "风之女神", "雷电信徒", "月之女神", "星之女神", "冥界女王", "炼狱天使", "堕落天使", "圣光使者", "黑暗圣女", "暗影猎手", "龙裔", "龙族公主", "凤凰涅槃", "九尾狐妖", "花仙子", "森林女王", "梦境女王", "虚拟偶像", "AI机械姬", "仿生人", "义体黑客", "赛博朋克姬", "霓虹灯下", "JK风", "dk风", "辣妹风", "酷 girl风", "甜妹风", "盐妹风", "拽姐风", "御姐风", "萝莉风", "熟女风", "少女风", "文艺风", "森系风", "田园风", "仙女风", "精灵风", "天使风", "恶魔风", "吸血鬼风", "女巫风", "祭司风", "猎人风", "刺客风", "法师风", "战士风", "骑士风", "圣女风", "修女风", "神官风", "巫女风", "阴阳师风", "道士风", "仙侠风", "武侠风", "江湖风", "庙堂风", "宫廷风", "贵族风", "平民风", "侠客服", "剑客服", "弓客服", "刺客客服", "法师客服", "牧师客服", "战士客服", "猎人客服", "盗贼客服", "术士客服", "萨满客服", "德鲁伊风", "恶魔猎手风", "龙骑兵风", "圣骑士风", "死亡骑士风", "暗影牧师风", "预言者风", "祭司长风"],
+            "瑕疵": ["嘴角美人痣", "鼻梁雀斑", "泪痣", "锁骨烫伤疤", "膝盖擦伤痕", "面部刺青图腾", "耳后纹身", "妊娠纹", "泪沟纹", "唇珠小痣", "雀斑群", "痘疤", "法令纹", "眼下细纹", "眼尾纹", "颈纹", "黑眼圈", "眼袋", "太阳穴凹陷", "脸颊凹陷", "苹果肌下垂", "面部凹陷", "法令纹深", "木偶纹", "下巴后缩", "额头窄", "发际线高", "眉毛稀疏", "睫毛稀疏", "高低眉", "大小眼", "高低肩", "含胸", "驼背", "假胯宽", "臀部下垂", "腹部松弛", "雀斑满脸", "晒斑", "老年斑", "黄褐斑", "肤色不均", "暗沉", "发黄", "敏感红", "红血丝", "痘痘肌", "闭口肌", "毛孔粗大", "草莓鼻", "酒糟鼻", "粉刺", "痤疮"]
+        };
+        for(let [sub, arr] of Object.entries(femaleBasic)) {
+            let isFlaw = (sub === "瑕疵");
+            let priority = isFlaw ? PRIORITY.FLAW : PRIORITY.GENDER_BASE;
+            let icon = sub==="发型"?"fa-female": sub==="脸型"?"fa-face-grin-tongue-squint": sub==="五官"?"fa-eye": sub==="体型"?"fa-person-walking": sub==="肤色"?"fa-palette": sub==="风格外貌"?"fa-mask":"fa-band-aid";
+            arr.forEach((label, idx) => addItem(`female_${sub}_${idx}`, label, sub, "female", "basic", sub, null, priority, icon, false, label.includes("异色")||label.includes("竖瞳")||label.includes("疤痕")||label.includes("刺青")?true:false));
+        }
+        
+        const maleEraClothes = {
+            "古代": {
+                "上衣": ["交领直裰", "圆领袍(男)", "玄端长衫", "半臂短褐", "劲装短打", "侠客绑袖衣", "武将明光铠", "文士鹤氅"],
+                "下装/裙子": ["袴褶裤", "宽口袴", "裈裤", "战裙(甲片)", "行縢绑腿", "褶裤束腿"],
+                "外套": ["大氅", "披风(男款)", "斗篷锦裘", "鹤氅披", "铁甲背心"],
+                "鞋袜": ["皂靴", "六合靴", "云纹履", "芒鞋", "布袜", "皮靴"],
+                "手套": ["皮护腕", "铁质臂缚", "皮质手甲", "丝质裹手"],
+                "饰品": ["玉扳指", "发冠", "玉佩", "革带钩", "腰牌", "臂钏(男)", "抹额", "战盔缨"]
+            },
+            "现代": {
+                "上衣": ["重磅T恤", "牛津衬衫", "亨利衫", "连帽卫衣", "教练夹克", "牛仔衬衫", "高领毛衣", "马球衫", "战术背心", "飞行员皮衣", "运动压缩衣"],
+                "下装/裙子": ["直筒牛仔裤", "工装裤", "卡其休闲裤", "束脚运动裤", "西裤", "短裤(机能)", "拳击短裤"],
+                "外套": ["牛仔夹克", "哈灵顿夹克", "毛呢大衣", "派克大衣", "冲锋衣", "棒球服", "MA-1飞行夹克"],
+                "鞋袜": ["切尔西靴", "工装靴", "运动板鞋", "复古跑鞋", "船袜", "高筒篮球袜", "皮鞋", "马丁靴"],
+                "手套": ["皮质驾驶手套", "运动半指手套", "针织毛线手套", "战术手套"],
+                "饰品": ["机械腕表", "古巴链", "鸭舌帽", "冷帽", "钛钢戒指", "皮质手环", "墨镜", "钥匙扣挂坠"]
+            },
+            "未来": {
+                "上衣": ["液态金属作战服", "纳米机能护甲", "霓虹光感夹克", "全息战术背心", "碳纤维紧身衣", "重力调节内衬"],
+                "下装/裙子": ["悬浮战术裤", "磁流变护腿", "动能储能裤", "机械外骨骼腿甲"],
+                "外套": ["反重力披风", "能量偏转斗篷", "自适应环境大衣", "相位迷彩罩衫"],
+                "鞋袜": ["反重力浮游靴", "推进器战靴", "记忆金属高帮鞋", "纳米袜套"],
+                "手套": ["数据流操控手套", "动能吸收拳套", "电磁脉冲手套"],
+                "饰品": ["全息战术目镜", "神经链接接口", "悬浮能量核", "护盾发生器挂坠"]
+            },
+            "科幻": {
+                "上衣": ["星际陆战甲", "生化危机防护服", "等离子镀层胸甲", "异形共生体皮套", "殖装生物光甲"],
+                "下装/裙子": ["机械液压腿甲", "异星旅途长裤", "反关节机械腿"],
+                "外套": ["维序者重装斗篷", "相位折叠大衣", "星舰指挥官披肩"],
+                "鞋袜": ["喷气悬浮靴", "重力场调节鞋", "磁力吸附靴"],
+                "手套": ["离子冲击手套", "神经感应手套", "动能反击臂铠"],
+                "饰品": ["全息战术电脑", "生物芯片徽章", "空间坐标仪", "力场发生器"]
+            }
+        };
+        
+        const femaleEraClothes = {
+            "古代": {
+                "上衣": ["交领襦裙(女)", "齐胸衫裙", "对襟衫", "半臂披帛", "直裾深衣(女)", "大袖衫", "诃子裙", "云肩短袄"],
+                "下装/裙子": ["马面裙", "破裙", "百迭裙", "褶裙", "宋裤(女)", "凤尾裙", "月华裙", "一片式襦裙"],
+                "外套": ["大氅(女款)", "斗篷绣花", "披风(女)", "褙子长衫", "霞帔"],
+                "鞋袜": ["绣花鞋", "云头履", "翘头履(女)", "罗袜", "珍珠绣鞋", "弓鞋"],
+                "手套": ["丝质护手", "云纹锦手套", "刺绣暖腕"],
+                "饰品": ["玉簪", "步摇", "金钗", "耳珰", "璎珞", "禁步", "香囊", "花钿", "臂钏", "发冠", "指环", "眉心坠"]
+            },
+            "现代": {
+                "上衣": ["露脐短Tee", "雪纺衬衫", "泡泡袖上衣", "高领打底", "抹胸", "一字肩上衣", "连帽卫衣", "针织开衫", "西装马甲", "皮衣", "运动背心", "蕾丝打底"],
+                "下装/裙子": ["百褶短裙", "A字裙", "包臀裙", "阔腿裤", "瑜伽裤", "喇叭裤", "碎花连衣裙", "缎面吊带裙", "法式茶歇裙", "紧身迷你裙", "蓬蓬公主裙", "鱼尾裙", "牛仔裤", "工装裤", "骑行裤"],
+                "外套": ["针织开衫", "毛呢大衣", "牛仔夹克", "皮草短外套", "西服外套", "风衣", "飞行员夹克", "棒球服", "冲锋衣"],
+                "鞋袜": ["尖头细高跟", "玛丽珍鞋", "马丁靴(女)", "过膝长靴", "芭蕾平底鞋", "老爹鞋", "乐福鞋", "绑带罗马鞋", "及膝袜", "过膝长袜", "大腿袜", "蕾丝花边短袜", "渔网袜", "泡泡袜", "堆堆袜", "天鹅绒丝袜", "连裤袜", "水晶丝袜", "运动船袜", "小白鞋", "帆布鞋"],
+                "手套": ["蕾丝长手套", "短款羊皮手套", "无指网纱手套", "毛线保暖手套", "露指骑行手套"],
+                "饰品": ["珍珠耳坠", "流苏耳环", "锁骨链", "多层项链", "发簪", "蝴蝶结发饰", "金属手镯", "脚链(踝链)", "鼻环(猎奇)", "脐钉(猎奇)", "臂环", "发夹", "水晶发冠", "choker", "腰链", "戒指叠戴", "墨镜", "贝雷帽", "鸭舌帽"]
+            },
+            "未来": {
+                "上衣": ["液态金属流光上衣", "霓虹机能外套(女)", "全息投影披肩", "碳纤维紧身衣(女)", "发光运动衣", "磁力扣背心", "透明PVC风衣", "生物辨识卫衣"],
+                "下装/裙子": ["悬浮科技裤(女)", "镭射光裙", "动态迷彩裤", "液态金属短裙", "数据流裙摆", "纳米束腿"],
+                "外套": ["反重力斗篷(女)", "光子披风(女)", "气候调节大衣", "能量盾披肩"],
+                "鞋袜": ["悬浮科技靴(女)", "磁悬浮滑板鞋", "发光运动鞋(女)", "记忆材质高跟鞋", "智能调温袜", "全息投影鞋"],
+                "手套": ["数据交互手套(女)", "纳米装甲手套", "引力操控手套"],
+                "饰品": ["全息耳饰", "脑机接口环", "悬浮宝石项链", "能量核心胸针", "光纹臂环", "情绪感应戒指"]
+            },
+            "科幻": {
+                "上衣": ["太空抗压服(女)", "生化危机护甲(女)", "合金外骨骼(女款)", "能量回路胸甲(女)", "异星殖装(女)", "生物光纹长袍", "纳米医疗服", "隐形战术衣"],
+                "下装/裙子": ["机械护腿(女)", "重力调节裤(女)", "等离子护胫", "高维裙甲"],
+                "外套": ["维序者斗篷(女)", "相位偏移大衣(女)", "重型作战披风(女)"],
+                "鞋袜": ["反重力踝环", "喷射推进靴(女)", "电磁吸附鞋", "仿生蜘蛛袜"],
+                "手套": ["等离子手套(女)", "动能吸收手套(女)", "神经链接手套"],
+                "饰品": ["全息战术目镜(女)", "生物识别徽章", "时空坐标仪", "能量护盾发生器"]
+            }
+        };
+        
+        for(let [era, categories] of Object.entries(maleEraClothes)) {
+            for(let [cat, items] of Object.entries(categories)) {
+                items.forEach((label, idx) => {
+                    addItem(`male_cloth_${era}_${cat}_${idx}`, label, cat, "male", "clothing", era, cat, PRIORITY.CLOTHING, "fa-tshirt", true, false);
+                });
+            }
+        }
+        for(let [era, categories] of Object.entries(femaleEraClothes)) {
+            for(let [cat, items] of Object.entries(categories)) {
+                items.forEach((label, idx) => {
+                    addItem(`female_cloth_${era}_${cat}_${idx}`, label, cat, "female", "clothing", era, cat, PRIORITY.CLOTHING, "fa-tshirt", true, false);
+                });
+            }
+        }
+        
+        const weirdList = ["三只眼睛(变异)", "全身义体机械", "异色瞳(阴阳眼)", "恶魔角/触角", "幽灵半透明", "触手发丝", "多臂畸形", "眼球遍布", "无脸人形", "半骷髅面容", "共生体寄生", "液态金属变形", "植物化皮肤"];
+        weirdList.forEach((l,i)=> addItem(`weird_${i}`, l, "异变猎奇", null, "basic", "瑕疵", null, PRIORITY.FLAW, "fa-dragon", l.includes("触角")?true:false, true));
+        
+        // ================= 4. 场景库 =================
+        const sceneData = {
+            "室外": {
+                "天气": ["晴朗蓝天", "多云转晴", "乌云密布", "阴沉灰暗", "暴风雨来临", "暴风雨中", "雨后彩虹", "雨后湿润", "雾气弥漫", "雾凇挂霜", "霜冻清晨", "雪后初晴", "鹅毛大雪", "暴风雪", "冰雹倾盆", "雷暴闪电", "沙尘暴", "龙卷风", "海市蜃楼", "极光绚烂", "流星划过", "日食降临", "月食之夜", "星光璀璨", "银河璀璨", "萤火虫飞舞", "朝霞满天", "晚霞如火", "晨雾朦胧", "夕阳余晖"],
+                "时间": ["黎明破晓", "清晨阳光", "日出东方", "清晨露珠", "上午时光", "正午时分", "午后暖阳", "下午时光", "黄昏时分", "夕阳西下", "暮色降临", "傍晚时分", "夜幕降临", "华灯初上", "夜深人静", "午夜时分", "凌晨夜色", "子夜星空", "破晓前", "晨曦微露"],
+                "季节": ["春暖花开", "春日融融", "春意盎然", "春风拂面", "春雨绵绵", "夏日炎炎", "盛夏午后", "酷暑难耐", "夏夜星空", "夏夜蝉鸣", "秋高气爽", "金秋时节", "秋风落叶", "深秋红叶", "秋收季节", "寒冬腊月", "数九寒冬", "冰天雪地", "瑞雪兆丰年", "初冬暖阳"],
+                "环境": ["开阔草原", "辽阔平原", "一望无际", "草原日落", "牧场风情", "梯田层层", "农耕田野", "花海遍野", "油菜花田", "薰衣草庄园", "玫瑰花园", "樱花树下", "枫叶林道", "银杏金黄", "竹林小径", "松林涛声", "原始森林", "热带雨林", "戈壁荒漠", "沙漠绿洲", "隔壁沙滩", "悬崖峭壁", "高山之巅", "雪山巍峨", "火山奇观", "峡谷深渊", "瀑布飞流", "溪流潺潺", "湖泊静谧", "江河奔腾", "海岸线", "礁石海岸", "椰林沙滩", "热带海岛", "珊瑚礁", "深海海底", "码头港口", "灯塔矗立", "废弃码头", "桥梁横跨", "水坝雄伟"],
+                "城市": ["现代都市", "繁华商业街", "霓虹灯街", "摩天大楼", "CBD核心", "金融中心", "科技园区", "大学校园", "博物馆", "图书馆", "艺术馆", "剧院门口", "地铁站", "火车站", "飞机场", "公交站", "停车场", "加油站", "便利店", "超市商场", "菜市场", "小吃街", "夜市摊位", "酒吧街", "咖啡馆", "书店", "理发店", "服装店", "4S店", "写字楼大厅", "公寓楼", "老旧小区", "胡同巷子", "四合院", "古镇街道", "古城墙", "古建筑", "寺庙道观", "教堂", "皇宫宫殿", "城堡", "废墟建筑", "烂尾楼", "建筑工地", "天桥", "地下通道", "防空洞"],
+                "建筑风格": ["中式古典", "徽派建筑", "江南水乡", "苏州园林", "闽南古厝", "客家围屋", "吊脚楼", "日式和风", "日式庭院", "枯山水", "韩屋村", "东南亚风情", "印度泰姬陵", "欧式古典", "哥特式", "巴洛克式", "洛可可式", "拜占庭式", "罗马式", "维多利亚式", "英式乡村", "法式浪漫", "西班牙式", "地中海风格", "北欧简约", "现代极简", "工业风", "赛博朋克", "蒸汽朋克", "废土朋克", "未来建筑", "太空站", "外星基地"]
+            },
+            "室内": {
+                "房间": ["客厅", "卧室", "主卧", "次卧", "儿童房", "老人房", "书房", "工作室", "会议室", "办公室", "化妆间", "更衣室", "储藏室", "地下室", "阁楼", "阳台", "露台", "阳光房", "飘窗", "走廊", "楼梯间", "玄关", "门厅", "餐厅", "厨房", "开放式厨房", "卫生间", "浴室", "洗手间", "洗衣房", "车库", "健身房", "游戏室", "影音室", "酒吧台", "壁炉厅", "温室花房", "空中花园"],
+                "家居": ["真皮沙发", "布艺沙发", "懒人沙发", "红木家具", "北欧家具", "宜家风格", "复古家具", "中式家具", "简约家具", "智能家居", "全屋定制", "榻榻米", "高低床", "双层床", "吊床", "摇椅", "躺椅", "办公椅", "人体工学椅", "书架", "书柜", "衣柜", "鞋柜", "电视柜", "餐边柜", "床头柜", "梳妆台", "穿衣镜", "全身镜", "窗帘", "百叶窗", "落地窗", "推拉窗", "纱帘", "竹帘"],
+                "装饰": ["挂画", "装饰画", "油画", "水墨画", "十字绣", "照片墙", "挂毯", "壁灯", "吊灯", "台灯", "落地灯", "霓虹灯", "蜡烛", "烛台", "香薰灯", "花瓶", "盆栽", "绿植", "干花", "假花", "奇石", "根雕", "鱼缸", "鸟笼", "时钟", "挂钟", "座钟", "相框", "雕塑", "手办", "玩偶", "抱枕", "毛毯", "地毯", "地垫", "窗帘绑带"],
+                "电器": ["智能电视", "投影仪", "家庭影院", "音响", "空调", "风扇", "空气净化器", "加湿器", "除湿机", "暖气片", "地暖", "壁炉", "电壁炉", "冰箱", "洗衣机", "烘干机", "洗碗机", "微波炉", "烤箱", "蒸箱", "咖啡机", "饮水机", "净水器", "吸尘器", "扫地机器人", "擦窗机器人", "智能音箱", "平板电脑", "笔记本电脑", "台式电脑", "游戏主机", "路由器", "监控摄像头", "智能门锁", "智能窗帘电机"],
+                "场所": ["酒店大堂", "酒店房间", "民宿", "青年旅社", "总统套房", "温泉酒店", "海边别墅", "山间小屋", "树屋", "船屋", "房车", "帐篷", "宿舍", "出租屋", "样板间", "售楼处", "美容院", "美发店", "美甲店", "SPA馆", "按摩店", "棋牌室", "网吧", "KTV", "电影院", "剧场", "音乐厅", "体育馆", "游泳馆", "瑜伽馆", "舞蹈室", "琴房", "画室", "烘焙房", "厨房", "餐厅", "咖啡厅", "奶茶店", "甜品店", "面包店", "书店", "图书馆", "花店", "宠物店", "4S店", "加油站", "4S店"]
+            },
+            "抽象": {
+                "概念": ["无限", "永恒", "瞬间", "轮回", "梦境", "现实", "虚无", "存在", "虚空", "混沌", "秩序", "平衡", "对称", "不对称", "渐变", "融合", "分裂", "聚合", "消散", "凝聚", "流动", "凝固", "透明", "半透明", "折射", "反射", "投影", "映射", "扭曲", "折叠", "展开", "旋转", "螺旋", "波动", "震荡", "共振", "共鸣"],
+                "意境": ["宁静致远", "淡泊明志", "宁静淡雅", "空灵飘逸", "神秘幽深", "诡异离奇", "诡谲多变", "庄严肃穆", "神圣庄严", "崇高伟大", "悲壮豪迈", "慷慨激昂", "缠绵悱恻", "哀婉动人", "凄美绝艳", "唯美梦幻", "浪漫温馨", "欢快活泼", "轻松惬意", "休闲自在", "孤独寂寞", "落寞惆怅", "忧郁伤感", "焦虑不安", "恐惧压抑", "紧张刺激", "惊险刺激", "悬疑推理", "烧脑刺激", "热血沸腾", "心潮澎湃", "心旷神怡", "赏心悦目", "触目惊心", "震撼人心", "引人入胜"],
+                "艺术": ["极简主义", "抽象表现", "立体主义", "超现实主义", "达达主义", "波普艺术", "装置艺术", "行为艺术", "大地艺术", "光影艺术", "数字艺术", "生成艺术", "参数化设计", "分形艺术", "像素艺术", "8位风格", "16位风格", "赛博朋克美学", "蒸汽朋克美学", "复古未来主义", "未来主义", "中古世纪", "新古典主义", "浪漫主义", "现实主义", "自然主义", "野兽派", "表现主义", "印象派", "点彩派", "装饰艺术", "包豪斯", "国际风格", "后现代主义", "解构主义", "建构主义"],
+                "氛围": ["神秘感", "仪式感", "氛围感", "高级感", "电影感", "故事感", "层次感", "质感", "年代感", "代入感", "沉浸感", "参与感", "既视感", "陌生感", "熟悉感", "亲切感", "疏离感", "距离感", "压迫感", "紧张感", "放松感", "愉悦感", "美感", "丑感", "滑稽感", "荒诞感", "史诗感", "纪实感", "梦幻感", "现实感", "超现实感", "抽象感", "具体感", "模糊感", "清晰感", "朦胧感", "通透感", "厚重感", "轻盈感"],
+                "构图": ["黄金分割", "三分法", "对称构图", "对角线构图", "三角形构图", "S型构图", "C型构图", "L型构图", "框架构图", "引导线构图", "透视构图", "景深构图", "留白构图", "填充构图", "散点构图", "九宫格构图", "中央构图", "边缘构图", "打破构图", "动态构图", "静态构图", "开放式构图", "封闭式构图", "平面化构图", "层叠构图", "穿插构图", "错落构图", "渐变构图", "重复构图", "对比构图", "和谐构图", "统一构图", "变化构图", "节奏构图", "韵律构图", "动感构图", "稳定构图", "倾斜构图", "旋转构图"]
+            }
+        };
+        
+        // 添加场景数据到 allItems
+        for(let [sceneType, categories] of Object.entries(sceneData)) {
+            for(let [cat, items] of Object.entries(categories)) {
+                items.forEach((label, idx) => {
+                    addItem(`scene_${sceneType}_${cat}_${idx}`, label, cat, null, "scene", sceneType, cat, PRIORITY.SHOT, "fa-map-marker-alt", false, false);
+                });
+            }
+        }
+        
+        // ================= 5. 动作库 =================
+        const actionData = {
+            "静态": {
+                "站姿": ["自然站立", "笔直站立", "挺胸站立", "双手插腰站立", "单手插腰站立", "背手站立", "抱臂站立", "双臂交叉站立", "双手背后站立", "双手抱胸站立", "倚靠墙壁站立", "倚靠栏杆站立", "倚靠树木站立", "金鸡独立", "稍息站立", "放松站立", "紧张站立", "军姿站立", "礼仪站立", "模特的站姿", "霸道总裁站姿", "慵懒靠墙站", "双手插兜站", "单手插兜站", "低头沉思站", "抬头仰望站", "远眺站", "回望站", "侧身站立", "背影站立", "剪影站姿", "单腿前伸站", "单腿后屈站", "丁字步站", "八字步站", "并脚站", "分脚站", "踮脚站立", "脚跟抬起", "靠墙滑落站", "半蹲站", "弓步站", "马步站", "虚步站", "仆步站", "歇步站", "坐姿蹲交替"],
+                "坐姿": ["端坐", "正襟危坐", "盘腿坐", "跪坐", "侧坐", "斜坐", "躺坐", "倚靠坐", "靠着椅背坐", "前倾坐", "后仰坐", "翘二郎腿", "双腿交叠坐", "单腿弯曲坐", "双脚悬空坐", "坐在桌前", "坐在床边", "坐在地上", "坐在草地上", "坐在石头上", "坐在沙发上", "坐在椅子上", "坐在椅子上双手抱胸", "坐在椅子上单手托腮", "坐在地上抱膝", "坐在地上伸腿", "侧身坐在椅子上", "坐在窗边", "坐在椅子上远眺", "坐在电脑前", "盘腿打坐", "单盘腿坐", "双盘腿坐", "半盘腿坐", "伸腿坐", "屈腿坐", "蜷腿坐", "抱腿坐", "托腮坐", "撑下巴坐", "手肘撑膝坐", "手托腮帮坐", "低头看手坐", "抬头看天坐", "侧头坐", "歪头坐", "垂头坐", "仰头坐", "回头坐", "转身坐", "侧身坐", "背对坐", "面向坐"],
+                "蹲姿": ["标准蹲姿", "单膝蹲地", "双膝蹲地", "深蹲", "浅蹲", "蹲下抱膝", "蹲下低头", "蹲下抬头", "蹲在角落", "蹲在草丛中", "蹲在石头后", "蹲在门后窥视", "蹲下捡东西", "蹲下系鞋带", "蹲下整理衣物", "蹲下休息", "蹲伏隐蔽", "半蹲姿势", "蹲姿蓄力", "高蹲姿", "低蹲姿", "蹲下翻找", "蹲下放置", "蹲下拾取", "蹲下搬运", "蹲下推拉", "蹲下攀爬", "蹲伏警戒", "蹲伏潜伏", "蹲下观望", "蹲下等待", "蹲下隐藏", "蹲下突袭", "蹲下攻击", "蹲下防守", "单脚蹲姿", "双脚蹲姿", "马步蹲姿", "弓步蹲姿", "仆步蹲姿", "虚步蹲姿", "歇步蹲姿"],
+                "卧姿": ["仰卧", "俯卧", "侧卧", "蜷缩侧卧", "伸展仰卧", "半侧卧", "卧靠在物体上", "躺在草地上", "躺在沙发上", "躺在床上", "躺在地板上", "躺在吊床上", "躺在椅子上", "躺在阳光下", "躺在阴影中", "趴在床上", "趴在地板上", "趴在桌面上", "侧躺在沙发上", "仰躺在草地上", "蜷缩一团卧", "舒展全身卧", "单腿弯曲卧", "双腿弯曲卧", "手臂支撑卧", "手臂枕头卧", "双手放身侧卧", "双手抱胸卧", "双手举过头顶卧", "低头卧", "侧头卧", "仰头卧", "回头卧", "垂眼卧", "闭眼卧", "睁眼卧", "半睁眼卧", "趴着抬头", "趴着看前方", "趴着看下方", "侧身蜷缩", "侧身舒展", "平躺放松", "平躺紧张", "平躺入睡", "侧卧入睡", "卧姿休息", "卧姿思考"],
+                "跪姿": ["标准跪姿", "跪坐", "单膝跪地", "双膝跪地", "跪地俯身", "跪地抬头", "跪地低头", "单膝跪地双手合十", "单膝跪地求婚姿势", "跪地行礼", "跪在垫子上", "跪在草地上", "长跪不起", "跪姿祈祷", "双膝跪地叩首", "单膝跪地宣誓", "单膝跪地献花", "单膝跪地递物", "单膝跪地拥抱", "单膝跪地握手", "跪地等待", "跪地臣服", "跪地请罪", "跪地谢恩", "跪地求婚", "跪地求婚单膝", "跪地求婚双膝", "跪地忏悔", "跪地祈福", "跪地祭拜", "跪地膜拜", "跪地致敬", "高跪姿", "低跪姿", "直跪姿", "曲跪姿", "双手撑地跪", "单手撑地跪", "双手扶膝跪", "单手扶膝跪", "抬头挺胸跪", "低头垂目跪", "身体前倾跪", "身体后仰跪"],
+                "靠姿": ["靠墙站立", "靠墙坐", "靠栏杆站立", "靠栏杆坐", "靠树木站立", "靠树木坐", "靠家具站立", "靠家具坐", "倚靠门框", "倚靠窗框", "倚靠椅背", "倚靠桌面", "斜靠物体", "单臂靠物", "双臂靠物", "靠墙低头", "靠墙抬头", "靠墙侧身", "靠墙滑落", "靠墙抱臂", "靠墙抱胸", "靠墙叉腰", "靠墙玩手机", "靠墙看书", "靠墙远眺", "靠墙闭目", "靠墙休息", "靠栏杆低头", "靠栏杆抬头", "靠栏杆滑落", "靠树木低头", "靠树木抬头", "靠树木滑落", "靠椅子坐", "靠沙发坐", "靠床头靠", "靠书架站", "靠柱子站", "靠柱子坐", "斜靠墙站", "斜靠物体站", "倚靠斜坡", "倚靠山坡", "倚靠岩石", "倚靠树干"]
+            },
+            "动态": {
+                "行走": ["正常行走", "大步行走", "小步快走", "漫步", "疾走", "踱步", "跋涉", "蹒跚行走", "蹑手蹑脚", "昂首阔步", "低头行走", "抬头行走", "侧身行走", "倒着走", "横向走", "走上楼梯", "走下楼梯", "走过桥梁", "走过街道", "走过草地", "走过沙滩", "走过泥泞", "走过石子路", "走过木板路", "雨中行走", "雪中行走", "风中行走", "逆风行走", "顺风行走", "月光下行走", "灯光下行走", "碎步行走", "大步跨越", "跳跃行走", "蹦跳行走", "拖沓行走", "轻快步走", "爬行移动", "匍匐前进", "侧身横移", "螃蟹横行", "后退行走", "转圈行走", "绕行", "绕弯行走", "直线行走", "曲线行走", "高低行走", "崎岖行走", "涉水行走", "踏石行走", "踩桥行走", "走钢丝般小心翼翼"],
+                "奔跑": ["快跑", "慢跑", "冲刺", "加速跑", "减速跑", "变速跑", "折返跑", "绕圈跑", "向前跑", "向后跑", "侧身跑", "翻滚跑", "跳跃奔跑", "跨越奔跑", "躲避奔跑", "追逐奔跑", "逃跑奔跑", "冲刺起跑", "跑步中转向", "跑步中跳跃", "跑步中躲避", "跑步中回头", "雨中奔跑", "雪中奔跑", "泥地奔跑", "沙滩奔跑", "草地奔跑", "森林奔跑", "城市街道奔跑", "奔跑在阳光下", "奔跑在月光下", "全力冲刺", "慢速奔跑", "中速奔跑", "变速跑", "耐久跑", "短跑冲刺", "长跑耐力跑", "障碍跑", "跨越障碍跑", "爬坡跑", "下坡跑", "弯道跑", "直道跑", "环形跑", "回头跑", "绕弯跑", "S形跑", "Z形跑", "躲闪跑", "穿梭跑", "包围跑", "追击跑", "撤退跑", "突围跑", "冲刺跳跃", "奔跑滑铲", "奔跑翻滚", "奔跑攀爬"],
+                "跳跃": ["原地跳跃", "向前跳跃", "向后跳跃", "侧向跳跃", "向上跳跃", "向下跳跃", "跳跃前翻", "跳跃后翻", "跳跃空翻", "跳跃旋转", "跳跃劈叉", "跳跃抱膝", "跳跃伸展", "跳跃收腿", "跳跃落地", "跳跃腾空", "跳跃翻腾", "跳跃跨步", "跳跃跨越", "跳跃障碍", "跳跃栏杆", "跳跃石块", "跳跃沟壑", "跳跃水池", "跳跃火焰", "跳跃动作瞬间", "跳跃前的蓄力", "跳跃中的伸展", "跳跃落地瞬间", "单脚跳跃", "双脚跳跃", "换脚跳跃", "连续跳跃", "多次跳跃", "高跳跃", "低跳跃", "远跳跃", "近跳跃", "跳跃空翻前", "跳跃空翻后", "跳跃侧翻", "跳跃后空翻", "跳跃前空翻", "跳跃转体", "跳跃720度", "跳跃540度", "跳跃360度", "跳跃180度", "跳跃踢腿", "跳跃拳击", "跳跃防守", "跳跃攻击", "跳跃闪避"],
+                "飞": ["展翅高飞", "滑翔", "盘旋", "俯冲", "升空", "悬浮", "飘浮", "飞行上升", "飞行下降", "急速飞行", "缓慢飞行", "旋转飞行", "翻滚飞行", "俯冲攻击", "向上飞行", "向下飞行", "向前飞行", "向后飞行", "侧身飞行", "倒飞", "垂直上升", "垂直下降", "悬停", "快速穿梭", "慢速飘移", "风中飘飞", "展翅滑翔", "振翅高飞", "俯冲入水", "冲上云霄", "穿越云层", "飞越山巅", "展翅翱翔", "滑翔俯冲", "快速俯冲", "缓慢盘旋", "急速盘旋", "螺旋上升", "螺旋下降", "侧身翻滚", "后空翻飞", "前空翻飞", "筋斗云飞行", "御剑飞行", "御风飞行", "御剑滑翔", "飞行漂浮", "飞行悬停", "飞行冲刺", "飞行滑翔", "飞行翻滚", "飞行旋转", "飞行倒立", "飞行倒飞", "急速上升", "缓慢下降", "快速下降", "穿越森林", "穿越建筑", "穿越山洞", "飞越城市", "飞越海洋", "飞越大洲", "星际飞行", "太空漫步"],
+                "游泳": ["自由泳", "仰泳", "俯泳", "蝶泳", "狗刨式", "踩水", "潜入水中", "浮出水面", "向前游", "向后游", "侧游", "快速游动", "慢速漂浮", "静止漂浮", "仰面漂浮", "俯面漂浮", "水中旋转", "水中翻腾", "水中倒立", "水中跳跃", "入水瞬间", "出水瞬间", "冲刺游泳", "悠游", "潜泳", "水中漫步", "仰泳划水", "自由泳打腿", "蝶泳划水", "蛙泳动作", "侧泳动作", "爬泳", "蹼泳", "屏住呼吸潜泳", "水下潜行", "水下滑行", "水中翻滚", "水中前滚翻", "水中后滚翻", "水中倒立行走", "水中跳跃出水", "跳水入水", "跳板跳水", "跳台跳水", "前倾跳水", "后仰跳水", "直体跳水", "曲体跳水", "抱膝跳水", "伸展跳水", "游泳转身", "游泳出发", "游泳冲刺到边", "游泳换气", "游泳划臂", "游泳打腿", "仰泳踢腿", "自由泳踢腿"],
+                "格斗": ["出拳攻击", "踢腿攻击", "格挡", "闪避", "防守", "进攻姿态", "防御姿态", "对峙", "猛攻", "连击", "组合拳", "侧踢", "正踢", "后踢", "回旋踢", "下劈腿", "肘击", "膝击", "抱摔", "挣脱", "锁技", "投技", "防御闪避", "进攻闪避", "侧身闪避", "后仰闪避", "下蹲闪避", "格挡反击", "闪避反击", "蓄力攻击", "全力一击", "收招姿态", "战斗待机", "对峙中寻找破绽", "直拳", "勾拳", "摆拳", "刺拳", "背拳", "肩击", "头槌", "抓握", "拉扯", "推搡", "肘挡", "臂挡", "踢挡", "跳踢", "蹬踢", "踹踢", "扫踢", "连环踢", "三连踢", "五连踢", "连续拳", "组合腿", "拳腿组合", "近身格斗", "远程攻击", "投掷武器", "挥舞武器", "格挡武器", "闪避武器", "防守反击", "进攻撤退", "虚实结合", "佯攻"],
+                "舞蹈": ["优雅旋转", "快速旋转", "缓慢旋转", "连续旋转", "跳跃旋转", "踢腿舞", "摆手舞", "扭臀舞", "波浪舞", "机械舞", "霹雳舞", "街舞动作", "古典舞姿", "民族舞姿", "芭蕾舞姿", "现代舞姿", "爵士舞姿", "拉丁舞姿", "交谊舞姿", "独舞姿态", "群舞动作", "舞蹈开场", "舞蹈高潮", "舞蹈收尾", "舞者跳跃", "舞者伸展", "舞者弯曲", "舞者平衡", "舞者倒立", "舞者旋转中的停顿", "旋转三连跳", "劈叉落地", "托举动作", "双人舞配合", "群舞队形变换", "舞者下腰", "舞者后仰", "舞者前倾", "舞者侧身", "波浪形动作", "交替踢腿", "滑步动作", "锁舞动作", "popping", "wave动作", "机器人动作", "月球漫步", "原地旋转", "连续定点旋转", "大回环旋转", "翻腾旋转", "踢腿旋转", "跳跃旋转落地", "滑翔落地", "跪地旋转", "地板动作", "地板支撑", "头手倒立", "手倒立", "侧手翻", "前手翻", "后手翻", "侧空翻", "空翻转体", "舞蹈谢幕", "舞蹈行礼"],
+                "日常": ["穿衣", "脱衣", "洗漱", "梳妆", "照镜子", "整理头发", "化妆", "护肤", "戴眼镜", "摘眼镜", "戴帽子", "摘帽子", "戴耳机", "摘耳机", "戴手套", "背包包", "拿手机", "看手机", "打电话", "发信息", "打字", "写字", "翻书", "看书", "合上书", "开门", "关门", "开窗", "关窗", "拉窗帘", "拉开窗帘", "倒水", "喝水", "吃饭", "夹菜", "切菜", "做饭", "洗碗", "擦桌子", "扫地", "拖地", "整理房间", "叠衣服", "挂衣服", "整理床铺", "躺下休息", "起床", "伸懒腰", "打哈欠", "打喷嚏", "咳嗽", "笑", "微笑", "大笑", "假笑", "苦笑", "傻笑", "偷笑", "皮笑肉不笑", "刷牙", "洗脸", "洗手", "洗澡", "洗头", "吹头发", "卷发", "直发", "扎头发", "编辫子", "戴发卡", "摘发卡", "戴项链", "戴耳环", "戴手链", "戴戒指", "喷香水", "涂口红", "画眉毛", "涂指甲", "穿袜子", "脱袜子", "穿鞋子", "脱鞋子", "系鞋带", "解鞋带", "拉拉链", "解拉链", "系扣子", "解扣子", "系领带", "打领带", "整理领口", "整理袖口", "别胸针", "戴手套", "脱手套", "围围巾", "撩围巾", "整理围巾", "撑伞", "收伞", "开风扇", "关风扇", "开空调", "关空调", "开灯", "关灯", "调灯光", "打开电视", "关闭电视", "切换频道", "调节音量", "播放音乐", "暂停音乐", "切歌", "调节音量旋钮", "插电源", "拔电源", "插U盘", "拔U盘", "开电脑", "关电脑", "登录账号", "退出账号", "点击鼠标", "滑动鼠标", "滚动鼠标", "拖动文件", "复制粘贴", "发送文件", "接收文件", "举起杯子", "放下杯子", "拿取物品", "放下物品", "搬动椅子", "推动物体", "拉动物体", "举起重物", "放下重物", "扛在肩上", "背在背上", "提在手里", "夹在腋下", "顶在头上", "抱在怀里"],
+                "骑行": ["骑自行车", "骑电动车", "骑摩托车", "骑马", "骑骆驼", "骑牛", "策马奔腾", "勒马停下", "马匹慢走", "马匹小跑", "马匹飞奔", "马匹跳跃", "马匹转身", "马匹直立", "骑车前行", "骑车转弯", "骑车爬坡", "骑车下坡", "骑车加速", "骑车减速", "骑车跳跃", "特技骑车", "双手脱把", "单手骑车", "站立骑车", "坐姿骑车", "俯身骑车", "抬头骑车", "边骑边看", "边骑边笑", "边骑边挥手", "边骑边回头", "停车等候", "停车下车站", "推车行走", "推车上坡", "推车下坡", "扛车上楼", "滑板前行", "滑板转弯", "滑板跳跃", "滑板摩擦", "滑旱冰", "滑冰前进", "滑冰转弯", "滑冰倒滑", "花样滑冰", "速滑动作", "冰球滑行", "滑雪前进", "滑雪转弯", "滑雪跳跃", "滑雪下坡", "滑雪爬坡", "雪橇滑行", "雪地摩托车"]
+            },
+            "模板": {
+                "人物组合": ["双人深情对视", "双人牵手漫步", "双人相拥", "双人背对背站立", "双人擦肩而过", "多人围圈站立", "多人并肩行走", "多人围坐交谈", "多人共同进食", "多人举手欢呼", "多人击掌庆祝", "多人拥抱", "多人握手", "多人挥手告别", "众人仰望某人", "众人簇拥某人", "多人遮挡阳光", "多人仰望天空", "多人低头沉思", "多人并肩作战", "双人并肩站立", "双人背对背坐", "双人面对面坐", "双人拥抱站立", "双人牵手对视", "双人擦肩回眸", "双人追逐嬉戏", "双人相对而立", "双人相隔相望", "双人相依相偎", "多人围成一圈", "多人排成队列", "多人散开站立", "多人聚集一处", "多人围炉而坐", "多人把酒言欢", "多人载歌载舞", "多人共赏风景", "多人指指点点", "多人遮风挡雨", "双人公主抱", "双人扛起", "双人挽臂", "双人挽腰", "双人牵手", "双人搭肩", "双人背人", "双人抬人"],
+                "情绪表达": ["开怀大笑", "掩面哭泣", "无声流泪", "仰天大笑", "低头沉思", "闭目养神", "眉头紧锁", "惊恐万状", "怒火中烧", "惊恐表情", "惊讶表情", "疑惑表情", "满足表情", "享受表情", "疲惫表情", "放松表情", "紧张表情", "专注表情", "迷茫表情", "释然表情", "眉开眼笑", "喜极而泣", "泪流满面", "声泪俱下", "抱头痛哭", "默默流泪", "潸然泪下", "热泪盈眶", "欲哭无泪", "哭笑不得", "破涕为笑", "怒目而视", "怒发冲冠", "勃然大怒", "大发雷霆", "强压怒火", "满脸怒容", "面带微笑", "莞尔一笑", "回眸一笑", "嫣然一笑", "拈花一笑", "会心一笑", "浅笑盈盈", "笑意盈盈", "笑逐颜开", "喜上眉梢", "愁眉苦脸", "愁眉不展", "眉头紧锁", "眉头舒展", "若有所思", "冥思苦想", "陷入沉思", "陷入回忆", "屏息凝视", "目瞪口呆", "瞠目结舌", "大惊失色", "泰然自若", "从容不迫", "镇定自若", "心慌意乱", "手足无措", "坐立不安", "如坐针毡"],
+                "常用姿势": ["回眸一笑", "低头浅笑", "撩发", "拨弄头发", "托腮", "捂嘴笑", "捂脸", "叉腰", "手插兜", "背手", "抱臂", "伸懒腰", "摊手", "耸肩", "比心", "点赞", "OK手势", "胜利手势", "摇滚手势", "竖大拇指", "挥手", "招手", "摆手", "握手", "牵手", "十指紧扣", "挽臂", "搂腰", "搂肩", "拥抱", "公主抱", "背着", "扛着", "举高高", "举手投降", "举手欢呼", "举手敬礼", "举手宣誓", "举手表决", "举手投足", "单手指向", "双手指向", "手指天空", "手指地面", "手指自己", "手指对方", "手指远方", "手摸下巴", "手摸脸庞", "手摸耳朵", "手摸脖子", "手摸肩膀", "手摸手臂", "手摸腿部", "手摸脚部", "手按胸口", "手捂心口", "手压腹部", "手抱腹部", "单腿站立", "双腿并拢", "双腿分开", "弓步站立", "马步扎稳", "丁字步立", "八字步立", "稍息站姿", "踢腿站立", "抬腿站立", "跨腿站立", "盘腿站立", "单膝跪地", "双腿跪地"],
+                "互动动作": ["递东西", "接东西", "扔东西", "接住东西", "抛向天空", "接住落下物", "传递物品", "交换物品", "给予物品", "接收物品", "偷窃动作", "隐藏物品", "展示物品", "把玩物品", "抚摸动物", "喂食动物", "拥抱动物", "与动物玩耍", "追逐动物", "捕捉动物", "递送礼物", "接受礼物", "拒绝礼物", "赠送鲜花", "接受鲜花", "献花动作", "握手问候", "挥手告别", "挥手致意", "挥手打招呼", "拥抱问候", "拥抱告别", "拥抱安慰", "亲吻脸颊", "亲吻额头", "亲吻手背", "牵手同行", "挽臂同行", "勾肩搭背", "背对背依靠", "面对面交谈", "肩并肩作战", "眼神交流", "眉目传情", "暗送秋波", "含情脉脉", "怒目相视", "对视良久", "避开视线", "斜视", "偷瞄", "凝视远方", "注视对方", "刮鼻子", "捏脸蛋", "摸头杀", "揉头发", "挠痒痒", "公主抱起", "扛在肩上", "背着走", "牵手过马路", "推开他人", "拉住他人", "拽住衣服", "拉住手臂", "推开大门", "拉开抽屉", "打开盒子", "关闭盖子", "拿起放下", "拿起递给他人", "接住飞来的物品", "躲开飞来的物品"],
+                "创意姿势": ["飞吻", "wink", "比耶", "双手捧脸", "单手捧脸", "手指抵唇", "手指划过脸颊", "抚摸脖颈", "抚摸锁骨", "抚摸手臂", "抚摸腿部", "抚摸面部", "整理衣物", "调整衣领", "整理袖口", "整理腰带", "整理鞋子", "踮脚尖", "绷脚尖", "翘脚尖", "弯膝盖", "伸直腿", "弯曲手臂", "伸直手臂", "握拳", "张开手掌", "合拢手掌", "祈祷手势", "合十手势", "莲花手势", "剑指手势", "拥抱天空", "伸手触碰", "伸手邀请", "伸手告别", "伸手抓住", "伸手推拒", "伸手抚摸", "伸手拥抱", "伸手阻挡", "兰花指", "捻花指", "弹琴指", "写字手势", "画画手势", "雕刻手势", "编织手势", "揉面手势", "捏泥手势", "拌手势", "搅动手势", "摇晃手势", "摇摆手势", "颤抖手势", "静止手势", "暂停手势", "停止手势", "开始手势", "继续手势", "结束手势", "再来手势", "OK手势", "拒绝手势", "同意手势", "疑问手势", "回答手势", "指挥手势", "演奏手势", "拳击手势", "太极手势", "八卦手势"],
+                "建议动作": ["战斗姿态：弓步前倾双手握拳蓄力待发", "魔法姿态：双手举起掌心向上能量汇聚", "射击姿态：单手前伸单眼瞄准", "舞蹈旋转：单腿直立另一腿弯曲抬起", "沉思姿态：盘腿而坐双手结印", "行礼姿态：标准鞠躬双手贴腿", "武士姿态：拔刀姿势单手握刀", "飞行动作：双臂张开身体倾斜", "跑步姿态：身体前倾步幅展开", "游泳姿态：身体水平双臂展开划水", "瑜伽姿态：单腿独立另一腿弯曲平衡", "太极姿态：双手缓缓抬起如推云", "射击瞄准：双手握枪单眼瞄准", "投掷姿态：手臂后仰蓄力待发", "接球姿态：双手张开身体前倾", "踢球姿态：单腿支撑另一腿后摆", "跳跃投篮：身体腾空单手举球", "击球姿态：双手握拍身体扭转", "游泳入水：身体流线型头部先入", "潜水姿态：身体倒立双腿露出水面", "飞翔翅膀：背部生长巨大翅膀展开", "悬浮半空：双脚离地身体微微发光", "攀爬墙壁：四肢伸展紧贴墙面", "倒挂金钩：双脚勾住横杆身体倒悬", "一字马：双腿前后分开成直线", "下腰：身体向后弯曲双手撑地", "倒立：双手撑地双脚朝天", "侧手翻：身体侧面倒立翻滚", "空翻：身体腾空翻转360度", "旋转跳：跳跃中身体旋转多圈", "街舞地板：单手撑地身体旋转", "机械舞：身体各关节依次律动", "孔雀舞：双臂展开如开屏", "千手舞：双臂高举多层展开"],
+                "复合动作": ["边走边打电话", "边跑边回头", "边跳边转身", "边走边挥手", "边坐边看书", "边躺边玩手机", "边站边思考", "边走边聊天", "边吃边笑", "边喝边聊", "边听音乐边摇摆", "边跳舞边旋转", "边战斗边移动", "边飞行边攻击", "边游泳边潜水", "边跳跃边翻腾", "边做家务边唱歌", "边工作边发呆", "边运动边休息", "边等待边观望", "边穿衣边照镜子", "边化妆边聊天", "边吃饭边看手机", "边洗澡边唱歌", "边扫地边听歌", "边拖地边跳舞", "边洗碗边哼歌", "边整理边收拾", "边收拾边思考", "边走路边吃东西", "边跑步边听音乐", "边游泳边看风景", "边爬山边休息", "边骑行边欣赏", "边开车边听广播", "边坐车边看窗外", "边等边玩手机", "边排队边看书", "边购物边比较", "边做饭边品尝", "边喝茶边聊天", "边下棋边思考", "边弹琴边唱歌", "边画画边构思", "边拍照边摆姿势", "边录像边解说", "边直播边互动", "边打游戏边指挥", "边开会边记录", "边听课边做笔记", "边考试边思考", "边演讲边演示", "边表演边走位"],
+                "体育运动": ["打篮球投篮", "打篮球运球", "打篮球传球", "打篮球防守", "打篮球抢断", "打篮球扣篮", "打篮球三分", "打篮球罚球", "打篮球跳球", "打篮球争球", "踢足球射门", "踢足球传球", "踢足球带球", "踢足球防守", "踢足球头球", "踢足球任意球", "踢足球角球", "踢足球点球", "踢足球守门", "打排球发球", "打排球扣球", "打排球拦网", "打排球传球", "打排球救球", "打网球发球", "打网球击球", "打网球截击", "打网球高压", "打羽毛球杀球", "打羽毛球挑球", "打羽毛球吊球", "打羽毛球推球", "打乒乓球发球", "打乒乓球推挡", "打乒乓球拉球", "打乒乓球扣杀", "打高尔夫挥杆", "打高尔夫推杆", "打保龄球投球", "打台球瞄准", "打台球击球", "滑雪下坡", "滑雪转弯", "滑雪跳跃", "滑冰前进", "滑冰旋转", "滑冰跳跃", "冲浪", "帆船", "划船", "赛艇", "攀岩", "攀冰", "蹦极", "跳伞", "滑翔伞", "热气球", "打太极", "练武术", "练拳击", "练摔跤", "练举重", "练瑜伽", "练普拉提", "骑自行车", "骑摩托车", "骑马", "驯马", "放风筝", "钓鱼", "打猎", "射箭", "射击", "扔飞镖", "扔铁饼", "扔标枪", "推铅球", "跳高", "跳远", "三级跳远", "撑杆跳", "跨栏", "扔链球"]
+            }
+        };
+        
+        // 添加动作数据到 allItems
+        for(let [actionType, categories] of Object.entries(actionData)) {
+            for(let [cat, items] of Object.entries(categories)) {
+                items.forEach((label, idx) => {
+                    addItem(`action_${actionType}_${cat}_${idx}`, label, cat, null, "action", actionType, cat, PRIORITY.SHOT, "fa-child", false, false);
+                });
+            }
+        }
+        
+        let itemChecked = new Map(); let itemColor = new Map();
+        allItems.forEach(item => { itemChecked.set(item.id, false); itemColor.set(item.id, ""); });
+        
+        let currentPrimary = "vision";
+        let currentGender = "male";
+        let currentBasicGroup = "basic";
+        let currentEra = "发型";
+        let currentClothingCat = "上衣";
+        let currentSceneType = "室外";
+        let currentSceneCat = "天气";
+        let currentActionType = "静态";
+        let currentActionCat = "站姿";
+        
+        function render() {
+            if(currentPrimary === "vision") renderVision();
+            else if(currentPrimary === "character") renderCharacter();
+            else if(currentPrimary === "scene") renderScene();
+            else if(currentPrimary === "action") renderAction();
+            else if(currentPrimary === "history") {
+                loadHistory();
+                return;
+            }
+            attachEvents();
+            updateOutput();
+        }
+        
+        function renderVision() {
+            let types = ["风格", "镜头", "景别", "滤镜", "运镜"];
+            let typeIcons = ["fa-palette", "fa-camera", "fa-arrows-alt-v", "fa-filter", "fa-video"];
+            let typeBar = `<div class="gender-selector">${types.map((t, i) => `<button class="gender-btn ${currentEra === t ? 'active' : ''}" data-vision-type="${t}"><i class="fas ${typeIcons[i]}"></i> ${t}</button>`).join('')}</div>`;
+            let items = allItems.filter(i => i.group === "vision" && i.subgroup === currentEra);
+            let gridHtml = `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+            document.getElementById("dynamicContent").innerHTML = typeBar + gridHtml;
+            document.querySelectorAll("[data-vision-type]").forEach(btn => btn.onclick = () => { currentEra = btn.getAttribute("data-vision-type"); render(); });
+        }
+        
+        function renderCharacter() {
+            let genderHtml = `<div class="gender-selector">
+                <button class="gender-btn ${currentGender === 'male' ? 'active' : ''}" data-gender="male"><i class="fas fa-mars"></i> 男性</button>
+                <button class="gender-btn ${currentGender === 'female' ? 'active' : ''}" data-gender="female"><i class="fas fa-venus"></i> 女性</button>
+                <button class="gender-btn ${currentGender === 'common' ? 'active' : ''}" data-gender="common"><i class="fas fa-users"></i> 角色通用</button>
+            </div>`;
+            
+            let subNav = "";
+            if(currentGender !== "common") {
+                let subTabs = [
+                    { key:"basic", label:"基础特征", icon:"fa-user" },
+                    { key:"era", label:"服饰纪元", icon:"fa-history" }
+                ];
+                subNav = `<div class="nav-bar">${subTabs.map(tab => `<button class="nav-btn ${currentBasicGroup === tab.key ? 'active' : ''}" data-subtab="${tab.key}"><i class="fas ${tab.icon}"></i> ${tab.label}</button>`).join('')}</div>`;
+            }
+            
+            let content = "";
+            if(currentGender === "common") {
+                // 角色通用：直接显示分类
+                let commonGroups = ["规避特征", "皮肤质感", "面部优化", "画质提升", "风格控制"];
+                let groupBar = `<div class="nav-bar">${commonGroups.map(g => `<button class="nav-btn ${currentEra === g ? 'active' : ''}" data-basic-group="${g}">${g}</button>`).join('')}</div>`;
+                let items = allItems.filter(i => i.gender === "common" && i.group === "basic" && i.subgroup === currentEra);
+                content = groupBar + `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+                setTimeout(() => {
+                    document.querySelectorAll("[data-basic-group]").forEach(btn => btn.onclick = () => { currentEra = btn.getAttribute("data-basic-group"); render(); });
+                }, 10);
+            } else if(currentBasicGroup === "basic") {
+                let basicGroups = ["发型", "脸型", "五官", "体型", "肤色", "风格外貌", "瑕疵"];
+                let groupBar = `<div class="nav-bar">${basicGroups.map(g => `<button class="nav-btn ${currentEra === g ? 'active' : ''}" data-basic-group="${g}">${g}</button>`).join('')}</div>`;
+                let items = allItems.filter(i => i.gender === currentGender && i.group === "basic" && i.subgroup === currentEra);
+                content = groupBar + `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+                setTimeout(() => {
+                    document.querySelectorAll("[data-basic-group]").forEach(btn => btn.onclick = () => { currentEra = btn.getAttribute("data-basic-group"); render(); });
+                }, 10);
+            } else if(currentBasicGroup === "era") {
+                let eras = ["古代", "现代", "未来", "科幻"];
+                let eraBar = `<div class="nav-bar">${eras.map(e => `<button class="nav-btn ${currentEra === e ? 'active' : ''}" data-era="${e}">${e}纪元</button>`).join('')}</div>`;
+                
+                let cats = ["上衣", "下装/裙子", "外套", "鞋袜", "手套", "饰品"];
+                let catBar = `<div class="nav-bar" style="margin-bottom: 1rem;">${cats.map(c => `<button class="nav-btn ${currentClothingCat === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>`;
+                
+                let items = allItems.filter(i => i.group === "clothing" && i.gender === currentGender && i.subgroup === currentEra && i.subsub === currentClothingCat);
+                content = eraBar + catBar + `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+                
+                setTimeout(() => {
+                    document.querySelectorAll("[data-era]").forEach(btn => btn.onclick = () => { currentEra = btn.getAttribute("data-era"); render(); });
+                    document.querySelectorAll("[data-cat]").forEach(btn => btn.onclick = () => { currentClothingCat = btn.getAttribute("data-cat"); render(); });
+                }, 10);
+            }
+            
+            document.getElementById("dynamicContent").innerHTML = genderHtml + subNav + content;
+            
+            document.querySelectorAll("[data-gender]").forEach(btn => btn.onclick = () => { 
+                currentGender = btn.getAttribute("data-gender"); 
+                if(currentGender === "common") {
+                    currentEra = "规避特征";
+                } else {
+                    currentBasicGroup = "basic";
+                    currentEra = "发型";
+                }
+                render(); 
+            });
+            
+            document.querySelectorAll("[data-subtab]").forEach(btn => btn.onclick = () => { 
+                currentBasicGroup = btn.getAttribute("data-subtab"); 
+                if(currentBasicGroup === "basic") {
+                    currentEra = currentGender === "common" ? "规避特征" : "发型";
+                } else {
+                    currentEra = "古代";
+                    currentClothingCat = "上衣";
+                }
+                render(); 
+            });
+        }
+        
+        function renderScene() {
+            let sceneTypes = ["室外", "室内", "抽象"];
+            let typeBar = `<div class="gender-selector">
+                ${sceneTypes.map(t => `<button class="gender-btn ${currentSceneType === t ? 'active' : ''}" data-scene-type="${t}"><i class="fas ${t === '室外' ? 'fa-sun' : t === '室内' ? 'fa-home' : 'fa-magic'}"></i> ${t}</button>`).join('')}
+            </div>`;
+            
+            let sceneCats = Object.keys(sceneData[currentSceneType]);
+            let catBar = `<div class="nav-bar">${sceneCats.map(c => `<button class="nav-btn ${currentSceneCat === c ? 'active' : ''}" data-scene-cat="${c}">${c}</button>`).join('')}</div>`;
+            
+            let items = allItems.filter(i => i.group === "scene" && i.subgroup === currentSceneType && i.subsub === currentSceneCat);
+            let gridHtml = `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+            
+            document.getElementById("dynamicContent").innerHTML = typeBar + catBar + gridHtml;
+            
+            document.querySelectorAll("[data-scene-type]").forEach(btn => btn.onclick = () => { 
+                currentSceneType = btn.getAttribute("data-scene-type"); 
+                currentSceneCat = Object.keys(sceneData[currentSceneType])[0];
+                render(); 
+            });
+            
+            document.querySelectorAll("[data-scene-cat]").forEach(btn => btn.onclick = () => { 
+                currentSceneCat = btn.getAttribute("data-scene-cat"); 
+                render(); 
+            });
+        }
+        
+        function renderAction() {
+            let actionTypes = ["静态", "动态", "模板"];
+            let typeBar = `<div class="gender-selector">
+                ${actionTypes.map(t => `<button class="gender-btn ${currentActionType === t ? 'active' : ''}" data-action-type="${t}"><i class="fas ${t === '静态' ? 'fa-user' : t === '动态' ? 'fa-running' : 'fa-bookmark'}"></i> ${t}</button>`).join('')}
+            </div>`;
+            
+            let actionCats = Object.keys(actionData[currentActionType]);
+            let catBar = `<div class="nav-bar">${actionCats.map(c => `<button class="nav-btn ${currentActionCat === c ? 'active' : ''}" data-action-cat="${c}">${c}</button>`).join('')}</div>`;
+            
+            let items = allItems.filter(i => i.group === "action" && i.subgroup === currentActionType && i.subsub === currentActionCat);
+            let gridHtml = `<div class="options-grid">${items.map(i => renderTag(i)).join('')}</div>`;
+            
+            document.getElementById("dynamicContent").innerHTML = typeBar + catBar + gridHtml;
+            
+            document.querySelectorAll("[data-action-type]").forEach(btn => btn.onclick = () => { 
+                currentActionType = btn.getAttribute("data-action-type"); 
+                currentActionCat = Object.keys(actionData[currentActionType])[0];
+                render(); 
+            });
+            
+            document.querySelectorAll("[data-action-cat]").forEach(btn => btn.onclick = () => { 
+                currentActionCat = btn.getAttribute("data-action-cat"); 
+                render(); 
+            });
+        }
+        
+        function renderTag(item) {
+            const checked = itemChecked.get(item.id) || false;
+            const curColor = itemColor.get(item.id) || "";
+            
+            let colorHtml = "";
+            if(item.colorable) {
+                colorHtml = `<div class="color-selector">
+                    <select data-id="${item.id}" class="color-dropdown">
+                        ${COLOR_OPTIONS.map(opt => `<option value="${opt.value}" ${curColor===opt.value?'selected':''} style="background:${opt.swatch}">${opt.value||"无"}</option>`).join('')}
+                    </select>
+                    <span class="color-swatch" style="background:${COLOR_OPTIONS.find(o=>o.value===curColor)?.swatch||'#888'}"></span>
+                </div>`;
+            }
+            
+            const unusualClass = item.unusual ? "unusual-tag" : "";
+            const selectedClass = checked ? "selected" : "";
+            
+            return `<div class="tag-pill ${unusualClass} ${selectedClass}" data-id="${item.id}">
+                <label>
+                    <span class="tag-pill-check"></span>
+                    <span class="tag-pill-icon"><i class="fas ${item.icon}"></i></span>
+                    <span class="tag-pill-text">${item.label}</span>
+                </label>
+                ${colorHtml}
+            </div>`;
+        }
+        
+        function attachEvents() {
+            document.querySelectorAll('#dynamicContent .tag-pill').forEach(pill => {
+                pill.removeEventListener('click', handleTagClick);
+                pill.addEventListener('click', handleTagClick);
+            });
+            document.querySelectorAll('#dynamicContent .color-dropdown').forEach(sel => {
+                sel.removeEventListener('change', handleColor);
+                sel.addEventListener('change', handleColor);
+            });
+        }
+        
+        function handleTagClick(e) {
+            if(e.target.closest('.color-selector')) return;
+            const pill = e.currentTarget;
+            const id = pill.getAttribute('data-id');
+            if(id) { 
+                itemChecked.set(id, !itemChecked.get(id)); 
+                render();
+            }
+        }
+        
+        function handleColor(e) {
+            const id = e.target.getAttribute('data-id');
+            if(id) { 
+                const newColor = e.target.value; 
+                itemColor.set(id, newColor); 
+                const swatch = e.target.parentElement?.querySelector('.color-swatch'); 
+                if(swatch) swatch.style.backgroundColor = COLOR_OPTIONS.find(c=>c.value===newColor)?.swatch||"#888";
+                updateOutput(); 
+            }
+        }
+        
+        function updateOutput() {
+            const categories = {
+                vision: { name: "【影像语法】", items: [] },
+                gender: { name: "【角色设定】", items: [] },
+                clothing: { name: "【服饰装扮】", items: [] },
+                scene: { name: "【场景环境】", items: [] },
+                action: { name: "【动作姿态】", items: [] },
+                character: { name: "【角色通用】", items: [] }
+            };
+
+            for(let item of allItems) {
+                if(itemChecked.get(item.id)) {
+                    let label = item.label;
+                    if(item.colorable && itemColor.get(item.id) && itemColor.get(item.id) !== "") {
+                        label = `${itemColor.get(item.id)}的${label}`;
+                    }
+
+                    let category = 'vision';
+                    if(item.group === 'scene') {
+                        category = 'scene';
+                    } else if(item.group === 'action') {
+                        category = 'action';
+                    } else if(item.priority === PRIORITY.GENDER_BASE) {
+                        category = 'gender';
+                    } else if(item.priority === PRIORITY.CLOTHING) {
+                        category = 'clothing';
+                    } else if(item.priority === PRIORITY.FLAW) {
+                        category = 'character';
+                    }
+
+                    categories[category].items.push(label);
+                }
+            }
+
+            let sections = [];
+            for(let key of ['vision', 'gender', 'clothing', 'scene', 'action', 'character']) {
+                if(categories[key].items.length > 0) {
+                    sections.push(`${categories[key].name}\n${categories[key].items.join('，')}`);
+                }
+            }
+
+            let prompt = sections.join('\n\n');
+
+            if(prompt) {
+                prompt += '\n\n【画质提升】\n杰作，极致细节，8K，高清，超高质量';
+            } else {
+                prompt = "✨ 点击上方标签，选择提示词 ✨";
+            }
+
+            const MAX_LENGTH = 1990;
+            if(prompt.length > MAX_LENGTH && prompt !== "✨ 点击上方标签，选择提示词 ✨") {
+                prompt = prompt.substring(0, MAX_LENGTH);
+            }
+
+            document.getElementById("promptOutput").value = prompt;
+            updateCharCount();
+        }
+        
+        function updateCharCount() {
+            const promptOutput = document.getElementById("promptOutput");
+            const charCountEl = document.getElementById("charCount");
+            const charCounter = document.querySelector(".char-counter");
+            
+            if(!charCountEl || !charCounter || !promptOutput) return;
+            
+            const count = promptOutput.value.length;
+            charCountEl.textContent = count;
+            charCounter.classList.remove('warning', 'danger');
+            if(count > 1800) {
+                charCounter.classList.add('danger');
+            } else if(count > 1500) {
+                charCounter.classList.add('warning');
+            }
+        }
+        
+        function clearAll() { 
+            allItems.forEach(i=>{ 
+                itemChecked.set(i.id,false); 
+                if(i.colorable) itemColor.set(i.id,""); 
+            }); 
+            render(); 
+            updateOutput(); 
+        }
+        
+        function copyOutput() { 
+            const ta = document.getElementById("promptOutput"); 
+            ta.select(); 
+            navigator.clipboard.writeText(ta.value).then(()=>{
+                const btn = document.getElementById("copyOutputBtn");
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> <span>已复制!</span>';
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            }); 
+        }
+        
+        function initPrimary() {
+            document.querySelectorAll("[data-primary]").forEach(btn => {
+                btn.onclick = () => { 
+                    currentPrimary = btn.getAttribute("data-primary"); 
+                    document.querySelectorAll("[data-primary]").forEach(b=>b.classList.remove("active")); 
+                    btn.classList.add("active"); 
+                    if(currentPrimary === "character") {
+                        currentGender = "male";
+                        currentBasicGroup = "basic";
+                        currentEra = "发型";
+                    } else if(currentPrimary === "scene") {
+                        currentSceneType = "室外";
+                        currentSceneCat = "天气";
+                    } else if(currentPrimary === "action") {
+                        currentActionType = "静态";
+                        currentActionCat = "站姿";
+                    } else if(currentPrimary === "history") {
+                        loadHistory();
+                        return;
+                    } else {
+                        currentEra = "风格";
+                    }
+                    render(); 
+                };
+            });
+            document.getElementById("globalClearBtn").onclick = clearAll;
+            document.getElementById("copyOutputBtn").onclick = copyOutput;
+            document.getElementById("aiOptimizeBtn").onclick = aiOptimizePrompt;
+            document.getElementById("translateBtn").onclick = translateToEnglish;
+            document.getElementById("drawBtn").onclick = drawImage;
+            
+            // Theme Toggle
+            const themeBtn = document.getElementById("themeBtn");
+            const themeIcon = themeBtn.querySelector("i");
+            
+            themeBtn.onclick = () => {
+                const body = document.body;
+                if(body.classList.contains("light-theme")) {
+                    body.classList.remove("light-theme");
+                    themeIcon.classList.remove("fa-moon");
+                    themeIcon.classList.add("fa-sun");
+                } else {
+                    body.classList.add("light-theme");
+                    themeIcon.classList.remove("fa-sun");
+                    themeIcon.classList.add("fa-moon");
+                }
+            };
+            
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.onclick = function() {
+                    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                };
+            });
+            
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                btn.onclick = function() {
+                    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                };
+            });
+
+            const promptOutput = document.getElementById('promptOutput');
+            const DEFAULT_TEXT = "✨ 点击上方标签，选择提示词 ✨";
+            
+            promptOutput.addEventListener('focus', function(e) {
+                if(e.target.value === DEFAULT_TEXT) {
+                    e.target.value = '';
+                    updateCharCount();
+                }
+            });
+            
+            promptOutput.addEventListener('input', function(e) {
+                updateCharCount();
+            });
+            
+            updateCharCount();
+        }
+        
+        const DEEPSEEK_API_KEY = "sk-866156d3e5f646e18c92c6e35fa845de";
+        const DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions";
+        
+        const DALL_E_API_KEY = "ms-b313df62-990f-4ff5-b14b-a729dd9880a9";
+        const DALL_E_API_URL = "https://api-inference.modelscope.cn/v1/images/generations";
+        
+        async function aiOptimizePrompt() {
+            const btn = document.getElementById("aiOptimizeBtn");
+            const promptText = document.getElementById("promptOutput").value.trim();
+
+            if(!promptText || promptText === "✨ 点击上方标签，选择提示词 ✨") {
+                alert("请先选择一些提示词标签！");
+                return;
+            }
+
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "你是一个专业的AI图像提示词工程师。你的任务是将用户提供的提示词优化成更适合AI图像生成的中文提示词格式。请直接返回优化后的中文提示词，采用结构化框架，每个部分用【标题】开头，区块之间空行分隔。不要添加解释说明。"
+                            },
+                            {
+                                role: "user",
+                                content: `请优化以下提示词，保持结构化格式：${promptText}`
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 800
+                    })
+                });
+
+                if(!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const optimizedPrompt = data.choices[0].message.content.trim();
+
+                document.getElementById("promptOutput").value = optimizedPrompt;
+
+            } catch (error) {
+                console.error("AI优化失败:", error);
+                alert("AI优化失败，请稍后重试。错误信息：" + error.message);
+            } finally {
+                btn.classList.remove("loading");
+                btn.disabled = false;
+            }
+        }
+
+        async function translateToEnglish() {
+            const btn = document.getElementById("translateBtn");
+            const promptText = document.getElementById("promptOutput").value.trim();
+
+            if(!promptText || promptText === "✨ 点击上方标签，选择提示词 ✨") {
+                alert("请先选择一些提示词标签！");
+                return;
+            }
+
+            btn.classList.add("loading");
+
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "你是一个专业的翻译专家。你的任务是将中文提示词翻译成英文提示词格式。保持结构化框架，每个部分用[Title]开头，区块之间空行分隔，使用英文逗号分隔关键词。直接返回翻译结果，不要添加任何解释说明。"
+                            },
+                            {
+                                role: "user",
+                                content: `请将以下中文提示词翻译成英文，保持结构化格式：${promptText}`
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 800
+                    })
+                });
+
+                if(!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const translatedPrompt = data.choices[0].message.content.trim();
+
+                document.getElementById("promptOutput").value = translatedPrompt;
+
+            } catch (error) {
+                console.error("翻译失败:", error);
+                alert("翻译失败，请稍后重试。错误信息：" + error.message);
+            } finally {
+                btn.classList.remove("loading");
+            }
+        }
+        
+        async function drawImage() {
+            const btn = document.getElementById("drawBtn");
+            let promptText = document.getElementById("promptOutput").value.trim();
+            
+            if(!promptText || promptText === "✨ 点击上方标签，选择提示词 ✨") {
+                alert("请先选择一些提示词标签！");
+                return;
+            }
+            
+            promptText = promptText.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+            
+            promptText = promptText.replace(/，/g, ',');
+            
+            promptText = promptText.replace(/[,，]+/g, ',').replace(/,\s*,/g, ',').trim();
+            if(promptText.endsWith(',')) {
+                promptText = promptText.slice(0, -1).trim();
+            }
+            
+            const MAX_PROMPT_LENGTH = 1800;
+            if(promptText.length > MAX_PROMPT_LENGTH) {
+                promptText = promptText.substring(0, MAX_PROMPT_LENGTH);
+                if(promptText.endsWith(',')) {
+                    promptText = promptText.slice(0, -1).trim();
+                }
+                alert("提示词过长，已自动截断至1800字符");
+            }
+            
+            if(!promptText) {
+                alert("提示词内容无效");
+                return;
+            }
+            
+            btn.classList.add("loading");
+            
+            try {
+                const ratio = document.querySelector('.ratio-btn.active').dataset.ratio;
+                
+                console.log("发送绘图请求:", {
+                    prompt: promptText,
+                    promptLength: promptText.length,
+                    ratio: ratio
+                });
+                
+                const response = await fetch(DALL_E_API_URL, {
+                    method: "POST",
+                    mode: "cors",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${DALL_E_API_KEY}`,
+                        "X-ModelScope-Async-Mode": "true"
+                    },
+                    body: JSON.stringify({
+                          model: "Tongyi-MAI/Z-Image-Turbo",
+                          prompt: promptText
+                      })
+                });
+                
+                if(!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`API请求失败: ${response.status} - ${errorText}`);
+                }
+                
+                const data = await response.json();
+                
+                if(data.task_id) {
+                    btn.querySelector('.btn-text span').textContent = "等待生成...";
+                    
+                    const imageUrl = await pollForResult(data.task_id);
+                    
+                    if(imageUrl) {
+                        await saveImage(imageUrl, promptText);
+                        showImagePreview(imageUrl);
+                        addToHistory(imageUrl, promptText);
+                        loadHistory();
+                    } else {
+                        throw new Error("未能获取生成的图片");
+                    }
+                } else if(data.output && data.output.image_urls && data.output.image_urls.length > 0) {
+                    const imageUrl = data.output.image_urls[0];
+                    await saveImage(imageUrl, promptText);
+                    showImagePreview(imageUrl);
+                    addToHistory(imageUrl, promptText);
+                    loadHistory();
+                } else if(data.images && data.images.length > 0) {
+                    const imageUrl = data.images[0];
+                    await saveImage(imageUrl, promptText);
+                    showImagePreview(imageUrl);
+                    addToHistory(imageUrl, promptText);
+                    loadHistory();
+                } else {
+                    throw new Error("API返回格式错误: " + JSON.stringify(data));
+                }
+                
+            } catch (error) {
+                console.error("绘图失败:", error);
+                alert("绘图失败，请稍后重试。错误信息：" + error.message);
+            } finally {
+                btn.classList.remove("loading");
+                btn.querySelector('.btn-text span').textContent = "AI绘图";
+            }
+        }
+        
+        async function pollForResult(taskId) {
+            const maxAttempts = 60;
+            const interval = 3000;
+            
+            for(let i = 0; i < maxAttempts; i++) {
+                try {
+                    const response = await fetch(`https://api-inference.modelscope.cn/v1/tasks/${taskId}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${DALL_E_API_KEY}`,
+                            "X-ModelScope-Task-Type": "image_generation"
+                        }
+                    });
+                    
+                    if(!response.ok) {
+                        await new Promise(resolve => setTimeout(resolve, interval));
+                        continue;
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if(data.status === "SUCCESS") {
+                        if(data.output && data.output.image_urls && data.output.image_urls.length > 0) {
+                            return data.output.image_urls[0];
+                        } else if(data.output && data.output.images && data.output.images.length > 0) {
+                            return data.output.images[0];
+                        }
+                        throw new Error("图片生成成功但无法获取图片URL");
+                    } else if(data.status === "FAILED") {
+                        throw new Error("图片生成失败: " + (data.error || "未知错误"));
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, interval));
+                    
+                } catch (error) {
+                    if(error.message.includes("生成失败") || error.message.includes("无法获取")) {
+                        throw error;
+                    }
+                    console.error("轮询状态失败:", error);
+                    await new Promise(resolve => setTimeout(resolve, interval));
+                }
+            }
+            
+            return null;
+        }
+        
+        async function saveImage(imageUrl, prompt) {
+            try {
+                const response = await fetch(imageUrl);
+                const blob = await response.blob();
+                
+                const dateStr = new Date().toISOString().split('T')[0];
+                const timeStr = new Date().toISOString().split('T')[1].replace(/:/g, '-').split('.')[0];
+                const fileName = `image_${dateStr}_${timeStr}.png`;
+                
+                const directory = `date/Pic/${dateStr}`;
+                
+                if(!window.showSaveFilePicker) {
+                    const link = document.createElement('a');
+                    link.href = imageUrl;
+                    link.download = fileName;
+                    link.click();
+                    return;
+                }
+                
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: fileName,
+                    types: [{
+                        description: 'PNG Image',
+                        accept: { 'image/png': ['.png'] }
+                    }]
+                });
+                
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                
+            } catch (error) {
+                console.error("保存图片失败:", error);
+            }
+        }
+        
+        function showImagePreview(imageUrl) {
+            const overlay = document.createElement('div');
+            overlay.className = 'image-preview-overlay';
+            overlay.innerHTML = `
+                <button class="image-preview-close" onclick="this.parentElement.remove()">&times;</button>
+                <img src="${imageUrl}" class="image-preview-content" alt="Generated image">
+            `;
+            document.body.appendChild(overlay);
+            
+            overlay.addEventListener('click', (e) => {
+                if(e.target === overlay) {
+                    overlay.remove();
+                }
+            });
+        }
+        
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('imageHistory') || '[]');
+            renderHistory(history);
+        }
+        
+        function renderHistory(history) {
+            const container = document.getElementById('dynamicContent');
+            
+            if(history.length === 0) {
+                container.innerHTML = `
+                    <div class="history-empty">
+                        <i class="fas fa-images"></i>
+                        <p>暂无绘图历史</p>
+                        <p style="font-size: 0.8rem; opacity: 0.7;">使用AI绘图功能后，生成的图像将保存在这里</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const html = history.map((item, index) => `
+                <div class="history-item" onclick="showImagePreview('${item.imageUrl}')">
+                    <img src="${item.imageUrl}" alt="Generated image ${index + 1}">
+                    <div class="history-item-info">
+                        <div class="history-item-prompt" title="${item.prompt}">${item.prompt}</div>
+                        <div class="history-item-date">${item.date}</div>
+                    </div>
+                    <button class="history-item-delete" onclick="event.stopPropagation(); deleteHistoryItem(${index})">&times;</button>
+                </div>
+            `).join('');
+            
+            container.innerHTML = `<div class="history-grid">${html}</div>`;
+        }
+        
+        function deleteHistoryItem(index) {
+            const history = JSON.parse(localStorage.getItem('imageHistory') || '[]');
+            history.splice(index, 1);
+            localStorage.setItem('imageHistory', JSON.stringify(history));
+            renderHistory(history);
+        }
+        
+        function addToHistory(imageUrl, prompt) {
+            const history = JSON.parse(localStorage.getItem('imageHistory') || '[]');
+            history.unshift({
+                imageUrl,
+                prompt,
+                date: new Date().toLocaleString('zh-CN')
+            });
+            
+            if(history.length > 50) {
+                history.pop();
+            }
+            
+            localStorage.setItem('imageHistory', JSON.stringify(history));
+        }
+        
+        initPrimary();
+        render();
+    </script>
+</body>
+</html>
